@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Icon from './Icon.jsx'
 
 const notifications = [
@@ -46,6 +46,13 @@ function Dropdown({ trigger, children, align = 'left', width = 'w-64' }) {
 }
 
 export default function Topbar({ onMenuToggle }) {
+  const navigate = useNavigate()
+
+  function logout() {
+    localStorage.removeItem('lahan_token')
+    navigate('/login')
+  }
+
   return (
     <header className="fixed inset-x-0 top-0 z-40 h-20 bg-white">
       <div className="flex h-full">
@@ -54,14 +61,14 @@ export default function Topbar({ onMenuToggle }) {
             type="button"
             onClick={onMenuToggle}
             aria-label="Buka menu"
-            className="text-xl text-[#2a3547] lg:hidden"
+            className="flex h-11 w-11 items-center justify-center text-xl text-[#2a3547] lg:hidden"
           >
             <Icon name="menu" size={22} />
           </button>
           <Link to="/dashboard" className="flex items-center">
             <img src="/images/logo-text.png" alt="Freedash" className="max-h-9 w-auto" />
           </Link>
-          <button type="button" aria-label="Menu tambahan" className="lg:hidden">
+          <button type="button" aria-label="Menu tambahan" className="flex h-11 w-11 items-center justify-center lg:hidden">
             <Icon name="more-horizontal" size={22} />
           </button>
         </div>
@@ -75,7 +82,7 @@ export default function Topbar({ onMenuToggle }) {
                   <button
                     type="button"
                     aria-label="Notifikasi"
-                    className="relative px-2 py-2 text-[#2a3547] sm:px-3"
+                    className="relative flex min-h-11 min-w-11 items-center justify-center px-2 text-[#2a3547] sm:px-3"
                   >
                     <Icon name="bell" size={18} />
                     <span className="absolute right-0 top-1 rounded-full bg-brand px-[6px] py-[2px] text-[11px] font-medium leading-3 text-white">
@@ -86,11 +93,9 @@ export default function Topbar({ onMenuToggle }) {
               >
                 <div className="message-center">
                   {notifications.map((item) => (
-                    <a
+                    <div
                       key={item.title}
-                      href="#"
-                      onClick={(event) => event.preventDefault()}
-                      className="flex items-center gap-3 border-b border-line px-4 py-3 hover:bg-[#e8eaec]"
+                      className="flex items-center gap-3 border-b border-line px-4 py-3"
                     >
                       <span className={`flex h-9 w-9 items-center justify-center rounded-full text-white ${item.color}`}>
                         <Icon name={item.icon} size={16} />
@@ -99,43 +104,36 @@ export default function Topbar({ onMenuToggle }) {
                         <span className="block text-[14px] font-medium text-ink">{item.title}</span>
                         <span className="block truncate text-[12px] text-body">{item.text}</span>
                         <span className="block text-[12px] text-body">{item.time} AM</span>
+                        <span className="block text-[11px] text-[#667085]">Segera hadir</span>
                       </span>
-                    </a>
+                    </div>
                   ))}
                 </div>
-                <a
-                  href="#"
-                  onClick={(event) => event.preventDefault()}
-                  className="block pt-3 text-center text-[14px] font-medium text-ink"
-                >
-                  Lihat semua notifikasi <Icon name="chevron-right" size={13} className="ml-1" />
-                </a>
+                <div className="pt-3 text-center text-[14px] font-medium text-ink">
+                  Lihat semua notifikasi <span className="text-[11px] font-normal text-[#667085]">Segera hadir</span>
+                </div>
               </Dropdown>
             </li>
             <li>
               <Dropdown
                 trigger={
-                  <button type="button" aria-label="Pengaturan" className="px-2 py-2 text-[#2a3547] sm:px-3">
+                  <button type="button" aria-label="Pengaturan" className="flex min-h-11 min-w-11 items-center justify-center px-2 text-[#2a3547] sm:px-3">
                     <Icon name="settings" size={18} />
                   </button>
                 }
               >
                 {['Tindakan', 'Tindakan lain', 'Pilihan lainnya'].map((label) => (
-                  <a
-                    key={label}
-                    href="#"
-                    onClick={(event) => event.preventDefault()}
-                    className="block px-4 py-2 text-[14px] text-[#2a3547] hover:bg-[#e8eaec]"
-                  >
-                    {label}
-                  </a>
+                  <div key={label} className="flex min-h-11 items-center px-4 py-2 text-[14px] text-[#2a3547]">
+                    <span>{label}</span>
+                    <span className="ml-auto text-[11px] text-[#667085]">Segera hadir</span>
+                  </div>
                 ))}
               </Dropdown>
             </li>
             <li className="hidden md:block">
               <select
                 aria-label="Bahasa"
-                className="h-9 rounded-[60px] border-0 bg-white px-3 text-[13px] shadow-[0_2px_9px_0_rgba(169,184,200,0.2)] outline-none"
+                className="h-11 rounded-[60px] border-0 bg-white px-3 text-[13px] shadow-[0_2px_9px_0_rgba(169,184,200,0.2)] outline-none"
                 defaultValue="ID"
               >
                 <option value="ID">ID</option>
@@ -153,9 +151,9 @@ export default function Topbar({ onMenuToggle }) {
                   type="search"
                   placeholder="Cari"
                   aria-label="Cari"
-                  className="h-9 w-44 rounded-[60px] border-0 bg-white py-3 pl-7 pr-10 text-[13px] text-[#b8c3d5] shadow-[0_2px_9px_0_rgba(169,184,200,0.2)] outline-none lg:w-56"
+                  className="h-11 w-44 rounded-[60px] border-0 bg-white py-3 pl-7 pr-10 text-[13px] text-[#667085] shadow-[0_2px_9px_0_rgba(169,184,200,0.2)] outline-none placeholder:text-[#667085] focus:ring-2 focus:ring-brand/25 lg:w-56"
                 />
-                <Icon name="search" size={16} className="absolute right-3 top-2.5 text-[#b8c3d5]" />
+                <Icon name="search" size={16} className="absolute right-3 top-3 text-[#667085]" />
               </div>
             </li>
             <li className="ml-2">
@@ -163,7 +161,7 @@ export default function Topbar({ onMenuToggle }) {
                 align="right"
                 width="w-[280px]"
                 trigger={
-                  <button type="button" className="flex items-center gap-2 text-[14px]">
+                  <button type="button" className="flex min-h-11 items-center gap-2 text-[14px]">
                     <img src="/images/profile-pic.jpg" alt="Profil" className="h-10 w-10 rounded-full" />
                     <span className="hidden items-center gap-1 lg:inline-flex">
                       <span className="text-body">Halo,</span>
@@ -182,18 +180,27 @@ export default function Topbar({ onMenuToggle }) {
                 ].map((item, index) => (
                   <div key={item.label}>
                     {index === 3 || index === 4 ? <hr className="my-2 border-line" /> : null}
-                    <Link
-                      to={item.label === 'Keluar' ? '/login' : '#'}
-                      className="flex items-center gap-3 px-4 py-2 text-[14px] text-[#2a3547] hover:bg-[#e8eaec]"
-                    >
-                      <Icon name={item.icon} size={15} className="ml-1" />
-                      {item.label}
-                    </Link>
+                    {item.label === 'Keluar' ? (
+                      <button
+                        type="button"
+                        onClick={logout}
+                        className="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left text-[14px] text-[#d81b48] hover:bg-[#e8eaec]"
+                      >
+                        <Icon name={item.icon} size={15} className="ml-1" />
+                        {item.label}
+                      </button>
+                    ) : (
+                      <div className="flex min-h-11 items-center gap-3 px-4 py-2 text-[14px] text-[#2a3547]">
+                        <Icon name={item.icon} size={15} className="ml-1" />
+                        <span>{item.label}</span>
+                        <span className="ml-auto text-[11px] text-[#667085]">Segera hadir</span>
+                      </div>
+                    )}
                   </div>
                 ))}
                 <hr className="my-2 border-line" />
                 <div className="px-4 pb-2 pt-1">
-                  <Link to="/dashboard" className="inline-block rounded bg-cyan px-3 py-1 text-[12px] text-white">
+                  <Link to="/dashboard" className="inline-flex min-h-11 items-center rounded bg-[#0b6477] px-3 text-[12px] text-white">
                     Lihat Profil
                   </Link>
                 </div>

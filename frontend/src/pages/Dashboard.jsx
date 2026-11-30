@@ -70,14 +70,15 @@ function Card({ title, children, action = true, className = '' }) {
           {action && (
             <div className="ms-auto">
               <details className="relative">
-                <summary className="list-none text-body [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-11 min-w-11 list-none items-center justify-center text-body [&::-webkit-details-marker]:hidden">
                   <Icon name="more-vertical" size={18} />
                 </summary>
                 <div className="absolute right-0 z-10 w-32 rounded-md bg-white py-1 shadow-[1px_1px_15px_rgba(0,0,0,0.1)]">
                   {['Tambah', 'Perbarui', 'Hapus'].map((label) => (
-                    <a key={label} href="#" onClick={(event) => event.preventDefault()} className="block px-4 py-2 text-[13px] text-[#2a3547] hover:bg-[#e8eaec]">
-                      {label}
-                    </a>
+                    <div key={label} className="flex min-h-11 items-center px-4 py-2 text-[13px] text-[#2a3547]">
+                      <span>{label}</span>
+                      <span className="ml-auto text-[11px] text-[#667085]">Segera hadir</span>
+                    </div>
                   ))}
                 </div>
               </details>
@@ -103,9 +104,9 @@ function ActivityItem({ icon, color, title, description, time, more }) {
         <p className="mb-2 text-[14px] text-body">{description}</p>
         <span className="block text-[14px] font-light text-body">{time}</span>
         {more && (
-          <a href="#" onClick={(event) => event.preventDefault()} className="border-b border-cyan pb-1 text-[14px] text-body">
-            Muat Lainnya
-          </a>
+          <span className="border-b border-[#0b6477] pb-1 text-[14px] text-body">
+            Muat Lainnya <span className="text-[11px] text-[#667085]">Segera hadir</span>
+          </span>
         )}
       </div>
     </div>
@@ -157,7 +158,7 @@ export default function Dashboard() {
           </div>
           <select
             aria-label="Periode"
-            className="h-9 rounded-[60px] border-0 bg-white px-4 text-[13px] shadow-[0_2px_9px_0_rgba(169,184,200,0.2)] outline-none"
+            className="h-11 rounded-[60px] border-0 bg-white px-4 text-[13px] shadow-[0_2px_9px_0_rgba(169,184,200,0.2)] outline-none"
             defaultValue="Agu 23"
           >
             <option>Agu 23</option>

@@ -1,0 +1,143 @@
+import { useState } from 'react'
+import Icon from './Icon.jsx'
+import { rupiah, tanggalPendek } from '../lib/format.js'
+
+function totalGroup(item, key) {
+  return (item[key] || []).reduce((sum, row) => sum + (Number(row.nominal) || 0), 0)
+}
+
+function totalSaprotan(item) {
+  return (item.biayaSaprotan || []).reduce(
+    (sum, row) => sum + Number(row.total || 0),
+    0,
+  )
+}
+
+function totalPekerja(item) {
+  return (item.pekerja || []).reduce(
+    (sum, row) => sum + Number(row.jumlahTenagaKerja || 0) * Number(row.upahPekerja || 0),
+    0,
+  )
+}
+
+export default function MusimTanamTable({ items = [], loading, onEdit, onDelete }) {
+  const [search, setSearch] = useState('')
+
+  const filtered = items.filter((item) =>
+    [
+      item.namaLahan,
+      item.periode,
+      item.tanggalMulai,
+      item.tanggalPanen,
+      ...[
+        'modals',
+        'biayaAdmin',
+        'biayaSewaLahan',
+        'biayaOperasional',
+        'hasilPanen',
+        'paron',
+        'ujrohPelunasan',
+        'bisarohZakat',
+      ].flatMap((key) => (item[key] || []).map((row) => row.rincian)),
+      ...(item.biayaSaprotan || []).flatMap((row) => [row.namaObatAlat, row.keterangan, row.toko]),
+      ...(item.pekerja || []).map((row) => row.kegiatan),
+    ]
+      .join(' ')
+      .toLowerCase()
+      .includes(search.toLowerCase()),
+  )
+
+  return (
+    <div className="card-shadow mb-[30px] rounded-lg bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-6 pb-4">
+        <div>
+          <h4 className="text-[18px] font-medium text-ink">Catatan Musim Tanam</h4>
+          <p className="mt-1 text-[13px] text-body">Kegiatan tanam yang sudah dicatat per usaha tani.</p>
+        </div>
+        <label className="flex h-11 w-full items-center gap-2 rounded-md border border-line px-3 sm:w-72">
+          <Icon name="search" size={16} className="text-muted" />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Cari usaha tani atau periode..."
+            className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-muted focus:ring-2 focus:ring-brand/25"
+          />
+        </label>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[2050px] text-left text-[13px]">
+          <thead className="bg-[#f6f8fb] text-[12px] uppercase tracking-wide text-muted">
+            <tr>
+              <th className="px-6 py-3 font-medium">Identitas Usaha Tani</th>
+              <th className="px-4 py-3 font-medium">Tanggal Mulai Tanam</th>
+              <th className="px-4 py-3 font-medium">Tanggal Panen</th>
+              <th className="px-4 py-3 font-medium">Periode/Tahun</th>
+              <th className="px-4 py-3 font-medium">Total Modal Tersedia</th>
+              <th className="px-4 py-3 font-medium">Total Biaya Admin</th>
+              <th className="px-4 py-3 font-medium">Total Biaya Sewa Lahan</th>
+              <th className="px-4 py-3 font-medium">Total Biaya Pekerja</th>
+              <th className="px-4 py-3 font-medium">Total Biaya Saprotan</th>
+              <th className="px-4 py-3 font-medium">Total Biaya Operasional</th>
+              <th className="px-4 py-3 font-medium">Total Hasil Panen</th>
+              <th className="px-4 py-3 font-medium">Total Paron</th>
+              <th className="px-4 py-3 font-medium">Total Ujroh &amp; Pelunasan</th>
+              <th className="px-4 py-3 font-medium">Total Bisaroh &amp; Zakat</th>
+              <th className="px-6 py-3 text-right font-medium">Aksi</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {loading && (
+              <tr>
+                <td colSpan={15} className="px-6 py-10 text-center text-body">Memuat catatan musim tanam...</td>
+              </tr>
+            )}
+            {!loading && filtered.length === 0 && (
+              <tr>
+                <td colSpan={15} className="px-6 py-10 text-center text-body">
+                  {items.length ? 'Tidak ada catatan yang cocok.' : 'Belum ada catatan musim tanam.'}
+                </td>
+              </tr>
+            )}
+            {!loading &&
+              filtered.map((item) => (
+                <tr key={item.id} className="transition-colors hover:bg-[#f9fbfd]">
+                  <td className="whitespace-nowrap px-6 py-4 font-medium text-ink">{item.namaLahan}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{tanggalPendek(item.tanggalMulai)}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{tanggalPendek(item.tanggalPanen)}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{item.periode || '-'}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'modals'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'biayaAdmin'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'biayaSewaLahan'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalPekerja(item))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalSaprotan(item))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'biayaOperasional'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'hasilPanen'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'paron'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'ujrohPelunasan'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'bisarohZakat'))}</td>
+                  <td className="whitespace-nowrap px-6 py-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => onEdit?.(item)}
+                      className="mr-3 min-h-11 px-2 text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    >
+                      Ubah
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDelete?.(item)}
+                      className="min-h-11 px-2 text-danger hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    >
+                      Hapus
+                    </button>
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}

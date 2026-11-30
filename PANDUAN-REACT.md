@@ -1,11 +1,11 @@
-# Aplikasi Lahan — React + Tailwind + Express/MySQL
+# Aplikasi Lahan - React + Tailwind + Express/MySQL
 
 Versi baru dari template FreeDash yang **tampilannya tetap sama**, hanya teknologinya yang diganti:
 
 - Tampilan: React + Tailwind CSS (utility Tailwind murni, tanpa Bootstrap/jQuery)
 - Backend: Node.js + Express + MySQL
 - Bahasa teks UI: Bahasa Indonesia
-- Halaman yang dibuat: **Dasbor** dan **Masuk** (landing page dihapus sesuai permintaan)
+- Halaman yang dibuat: **Dasbor**, **Masuk**, **Lahan**, **Catat Musim Tanam**, dan **Obat/Saprotan** (landing page dihapus sesuai permintaan)
 
 Folder lama `src/` (template Bootstrap asli) sudah dihapus. `package.zip` masih disimpan sebagai arsip referensi.
 File gambar asli sudah disalin ke `frontend/public/images/`.
@@ -16,7 +16,7 @@ Dari folder utama proyek, jalankan:
 
 ```bash
 npm install:all   # hanya perlu sekali, kalau node_modules belum ada
-npm run dev       # menyalakan backend :5000 dan frontend :5173 sekaligus
+npm run dev       # menyalakan MySQL, backend :5000, dan frontend :5173 sekaligus
 ```
 
 Tekan `Ctrl+C` untuk menghentikan keduanya. Kalau ingin menjalankan satu per satu, ikuti bagian 1 dan 2 di bawah.
@@ -50,15 +50,15 @@ copy .env.example .env
 npm install
 ```
 
-Isi `.env` sesuai MySQL Anda, lalu siapkan tabel dan data awal:
+Isi `.env` sesuai MySQL Anda, lalu cukup jalankan:
 
 ```bash
-mysql -u root -p < schema.sql      # jalankan dari folder backend
-npm run seed                       # isi akun admin + data dasbor
-npm run dev                        # http://localhost:5000
+npm.cmd run dev     # http://localhost:5000
 ```
 
-Kalau `DB_HOST` dikosongkan, backend berjalan dalam **mode demo** (tetap merespons endpoint dengan data statis).
+Kalau dijalankan dari folder utama dengan `npm run dev`, script akan mencoba menyalakan service MySQL lokal lebih dulu, lalu menunggu port `DB_PORT` siap. Setelah itu backend otomatis membuat database, menjalankan `schema.sql`, dan mengisi data awal. Kalau service MySQL tidak ditemukan, tidak bisa dinyalakan, atau koneksinya gagal, backend otomatis memakai mode demo supaya aplikasi tetap bisa dipakai. Perintah `npm.cmd run setup:db` dari folder utama tetap tersedia kalau database mau disiapkan tanpa menjalankan server.
+
+Kalau `DB_HOST` dikosongkan **atau MySQL tidak bisa dijangkau**, backend otomatis berjalan dalam **mode demo** (tetap merespons endpoint dengan data statis).
 
 Endpoint yang tersedia:
 
@@ -69,16 +69,48 @@ Endpoint yang tersedia:
 | GET | `/api/auth/me` | Data akun (butuh Bearer token) |
 | GET | `/api/dashboard/stats` | Angka kartu dasbor |
 | GET | `/api/dashboard/leaders` | Data tabel pemimpin |
+| GET | `/api/lahan` | Daftar master data lahan |
+| POST | `/api/lahan` | Tambah lahan |
+| PUT | `/api/lahan/:id` | Ubah lahan |
+| DELETE | `/api/lahan/:id` | Hapus lahan |
+| GET | `/api/musim-tanam` | Daftar catatan musim tanam |
+| POST | `/api/musim-tanam` | Tambah catatan musim tanam |
+| PUT | `/api/musim-tanam/:id` | Ubah catatan musim tanam |
+| DELETE | `/api/musim-tanam/:id` | Hapus catatan musim tanam |
+| GET | `/api/obat` | Daftar master data obat/saprotan |
+| POST | `/api/obat` | Tambah obat/saprotan |
+| PUT | `/api/obat/:id` | Ubah obat/saprotan |
+| DELETE | `/api/obat/:id` | Hapus obat/saprotan |
 
 Frontend sudah memakai proxy Vite `/api → http://localhost:5000`. Untuk memakai alamat lain, isi `frontend/.env` dengan `VITE_API_URL=https://alamat-backend`.
+
+## 2b. Master Data Lahan dan Catat Musim Tanam
+
+Menu **Komponen → Lahan** memiliki dua anak: **View Lahan** (`/lahan/view`) dan **Input Lahan** (`/lahan/input`). Isinya hanya identitas lahan: **nama lahan, pengelola, lokasi lahan, pemilik lahan, luas lahan**.
+
+Menu **Aplikasi → Catat Musim Tanam** (`/aplikasi/musim-tanam`) berisi tabel + form untuk mencatat kegiatan musim tanam. Bagian identitas usaha tani memakai dropdown yang diambil dari master data Lahan. Field utamanya: **identitas usaha tani, tanggal mulai tanam, tanggal panen, dan periode/tahun**, misalnya `1/2026`.
+
+Di bawah field utama ada sepuluh bagian, urut: **Modal Tersedia**, **Biaya Admin**, **Biaya Sewa Lahan**, **Biaya Pekerja**, **Biaya Saprotan**, **Biaya Operasional**, **Hasil Panen**, **Paron**, **Ujroh & Pelunasan**, dan **Bisaroh & Zakat**. Modal Tersedia berisi pencairan dari kantor pusat, misalnya `Pencairan kantor pusat`. **Biaya Sewa Lahan**, **Hasil Panen**, dan **Paron** hanya berisi satu field **nominal**. Nominal ditampilkan dengan pemisah ribuan, misalnya `Rp 5.000`. Bagian **Modal Tersedia**, **Biaya Admin**, **Biaya Operasional**, **Ujroh & Pelunasan**, dan **Bisaroh & Zakat** memakai baris **tanggal, rincian, dan nominal** dan bisa ditambah berkali-kali.
+
+Bagian **Biaya Saprotan** berisi baris dengan **tanggal, nama obat/alat, jumlah, harga, total, keterangan, dan toko**. Nama obat/alat dipilih dari dropdown yang memuat data halaman **Obat/Saprotan**. Harga ditampilkan dengan pemisah ribuan, misalnya `Rp 5.000`. Total dihitung otomatis dari jumlah dikali harga. Keterangan dan toko boleh dikosongkan. Tombol **Tambah Biaya Saprotan** bisa dipakai berkali-kali.
+
+Bagian **Biaya Pekerja** juga bisa ditambah banyak. Tiap baris berisi **tanggal, kegiatan, jumlah tenaga kerja, upah pekerja, dan jumlah upah**. Upah pekerja ditampilkan dengan pemisah ribuan, misalnya `Rp 5.000`. Jumlah upah dihitung otomatis dari jumlah tenaga kerja dikali upah pekerja. Tiap bagian menampilkan total otomatis, dan form juga menampilkan total seluruh rincian. Tabel Catat Musim Tanam menampilkan kolom **Total Modal Tersedia**, **Total Biaya Admin**, **Total Biaya Sewa Lahan**, **Total Biaya Pekerja**, **Total Biaya Saprotan**, **Total Biaya Operasional**, **Total Hasil Panen**, **Total Paron**, **Total Ujroh & Pelunasan**, dan **Total Bisaroh & Zakat**.
+
+Bagian rincian selain pekerja dan saprotan disimpan di tabel `musim_tanam_rincian` dengan kolom `jenis` bertipe `VARCHAR(50)`. Nilai yang dipakai: `modal`, `biaya_admin`, `biaya_sewa_lahan`, `biaya_operasional`, `hasil_panen`, `paron`, `ujroh_pelunasan`, dan `bisaroh_zakat`. Data lama dari `musim_tanam_modal` otomatis dipindahkan ke tabel baru saat backend start dengan MySQL, lalu tabel lama dihapus. Data lama berjenis `ujroh` tetap dibaca sebagai `ujrohPelunasan`. Data Biaya Pekerja disimpan di tabel `musim_tanam_pekerja`. Data Biaya Saprotan disimpan di tabel `musim_tanam_saprotan` dengan kolom `tanggal`, `nama_obat_alat`, `jumlah`, `harga`, `total`, `keterangan`, dan `toko`. Semua data ikut tersimpan saat catatan dibuat atau diubah, dan ikut terhapus saat catatan dihapus. Field lanjutan seperti tanaman dan status belum ada. Mode demo menyimpan data ini di memori kalau MySQL tidak tersedia.
+
+## 2c. Master Data Obat/Saprotan
+
+Menu **Komponen → Obat/Saprotan** mengikuti pola menu Lahan, dengan anak **View Obat/Saprotan** (`/obat/view`) dan **Input Obat/Saprotan** (`/obat/input`). Field yang dicatat hanya **nama obat/saprotan** dan **berat bersih**. Keduanya wajib diisi. Berat bersih berupa teks bebas, misalnya `1 liter`, `100 gram`, atau `50 kg`.
+
+Tanpa MySQL, data obat/saprotan ikut tersimpan di memori dalam mode demo. Dengan MySQL, jalankan ulang `schema.sql` dan `npm run seed` agar tabel `obat` tersedia. Kalau tabel `obat` lama masih ada, hapus dulu dengan `DROP TABLE IF EXISTS obat;` sebelum menjalankan kedua perintah itu. Halaman View Obat/Saprotan memakai tombol pensil dan tempat sampah seperti View Lahan, sedangkan Input Obat/Saprotan memakai form yang sama untuk tambah dan ubah data lewat query `?edit=id`.
 
 ## 3. Struktur
 
 ```
 frontend/
   src/
-    components/  Sidebar, Topbar, ikon Feather, grafik SVG
-    pages/       Dashboard.jsx, Login.jsx
+    components/  Sidebar, Topbar, ikon Feather, grafik SVG, LahanLayout, LahanTable/Form, MusimTanamTable/Form, RincianSaprotanForm, ObatTable/Form
+    pages/       Dashboard.jsx, Login.jsx, ViewLahan.jsx, InputLahan.jsx, MusimTanam.jsx, ViewObat.jsx, InputObat.jsx
     lib/api.js   pemanggil API + JWT
     index.css    tema Tailwind (warna/font template lama)
   public/images/ aset gambar dari package.zip
