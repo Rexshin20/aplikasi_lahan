@@ -37,6 +37,10 @@ export const api = {
   stats: () => request('/api/dashboard/stats'),
   leaders: () => request('/api/dashboard/leaders'),
   lahan: () => request('/api/lahan'),
+  komoditas: () => request('/api/komoditas'),
+  createKomoditas: (data) => request('/api/komoditas', { method: 'POST', body: JSON.stringify(data) }),
+  updateKomoditas: (id, data) => request(`/api/komoditas/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteKomoditas: (id) => request(`/api/komoditas/${id}`, { method: 'DELETE' }),
   createLahan: (data) =>
     request('/api/lahan', { method: 'POST', body: JSON.stringify(data) }),
   updateLahan: (id, data) =>

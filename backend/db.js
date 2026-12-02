@@ -71,6 +71,15 @@ export async function initDatabase() {
 
     const schema = await readFile(join(folder, 'schema.sql'), 'utf8')
     await pool.query(schema)
+    const [lahanColumns] = await pool.query(
+      `SELECT COLUMN_NAME FROM information_schema.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'lahan'`,
+      [dbName],
+    )
+    if (!lahanColumns.some((row) => row.COLUMN_NAME === 'komoditas_id')) {
+      await pool.query('ALTER TABLE lahan ADD COLUMN komoditas_id INT NULL')
+    }
+    await pool.query(`INSERT IGNORE INTO komoditas (nama) VALUES ('Padi'), ('Jagung')`)
     await pool.query('ALTER TABLE musim_tanam_rincian MODIFY COLUMN jenis VARCHAR(50) NOT NULL')
 
     const [oldTables] = await pool.query(

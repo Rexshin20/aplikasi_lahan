@@ -77,7 +77,7 @@ export default function MusimTanam() {
       subtitle="Aplikasi"
       parentLabel="Aplikasi"
       parentTo="/aplikasi/musim-tanam"
-      actions={
+      actions={!showForm && (
         <button
           type="button"
           onClick={openCreate}
@@ -86,7 +86,7 @@ export default function MusimTanam() {
           <Icon name="plus" size={16} />
           Tambah Catatan
         </button>
-      }
+      )}
     >
       {error && (
         <div className="mb-5 rounded-md border border-danger/30 bg-danger/10 px-4 py-3 text-[13px] text-danger">
@@ -103,7 +103,7 @@ export default function MusimTanam() {
           saving={saving}
         />
       )}
-      <MusimTanamTable items={items} loading={loading} onEdit={openEdit} onDelete={remove} />
+      {!showForm && <MusimTanamTable items={items} loading={loading} onEdit={openEdit} onDelete={remove} />}
     </LahanLayout>
   )
 }

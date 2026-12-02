@@ -129,6 +129,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
   const [form, setForm] = useState(emptyForm)
   const [modals, setModals] = useState([])
   const [biayaAdmin, setBiayaAdmin] = useState([])
+  const [sisaUangDitabungan, setSisaUangDitabungan] = useState('')
   const [biayaSewaLahan, setBiayaSewaLahan] = useState('')
   const [pekerja, setPekerja] = useState([])
   const [biayaSaprotan, setBiayaSaprotan] = useState([])
@@ -152,6 +153,9 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
     )
     setModals(initial ? rowsFromApi(initial.modals) : [])
     setBiayaAdmin(initial ? rowsFromApi(initial.biayaAdmin) : [])
+    setSisaUangDitabungan(
+      initial ? String(initial.sisaUangDitabungan?.[0]?.nominal ?? '') : '',
+    )
     setBiayaSewaLahan(initial ? String(initial.biayaSewaLahan?.[0]?.nominal ?? '') : '')
     setPekerja(initial ? rowsFromApi(initial.pekerja) : [])
     setBiayaSaprotan(initial ? saprotanRowsFromApi(initial.biayaSaprotan) : [])
@@ -181,6 +185,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
     const groups = {
       modals: validatedRows(modals),
       biayaAdmin: validatedRows(biayaAdmin),
+      sisaUangDitabungan: nominalRows(sisaUangDitabungan, 'Sisa Uang di Tabungan'),
       biayaSewaLahan: nominalRows(biayaSewaLahan, 'Biaya Sewa Lahan'),
       pekerja: validatedPekerja(pekerja),
       biayaSaprotan: validatedSaprotan(biayaSaprotan),
@@ -190,8 +195,20 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
       ujrohPelunasan: validatedRows(ujrohPelunasan),
       bisarohZakat: validatedRows(bisarohZakat),
     }
-    if (Object.values(groups).some((group) => group === null)) {
-      setError('Lengkapi semua kolom pada setiap baris yang diisi.')
+    const groupLabels = {
+      modals: 'Modal Tersedia',
+      biayaAdmin: 'Biaya Admin',
+      pekerja: 'Biaya Pekerja',
+      biayaSaprotan: 'Biaya Saprotan',
+      biayaOperasional: 'Biaya Operasional',
+      ujrohPelunasan: 'Ujroh & Pelunasan',
+      bisarohZakat: 'Bisaroh & Zakat',
+    }
+    const incompleteGroups = Object.entries(groups)
+      .filter(([, value]) => value === null)
+      .map(([key]) => groupLabels[key])
+    if (incompleteGroups.length) {
+      setError(`Lengkapi tanggal, rincian, dan nominal pada: ${incompleteGroups.join(', ')}.`)
       return
     }
 
@@ -210,6 +227,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
       (sum, rows) => sum + rows.reduce((subtotal, row) => subtotal + angka(row.nominal), 0),
       0,
     ) +
+    angka(sisaUangDitabungan) +
     angka(biayaSewaLahan) +
     angka(hasilPanen) +
     angka(paron) +
@@ -224,12 +242,24 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
 
   return (
     <form onSubmit={submit} className="card-shadow mb-[30px] rounded-lg bg-white p-6">
-      <h4 className="mb-1 text-[18px] font-medium text-ink">
-        {initial ? 'Ubah Catatan Musim Tanam' : 'Catat Musim Tanam'}
-      </h4>
-      <p className="mb-5 text-[13px] text-body">
-        Pilih identitas usaha tani, lalu isi tanggal mulai tanam, tanggal panen, dan periode.
-      </p>
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h4 className="mb-1 text-[18px] font-medium text-ink">
+            {initial ? 'Ubah Catatan Musim Tanam' : 'Catat Musim Tanam'}
+          </h4>
+          <p className="text-[13px] text-body">
+            Pilih identitas usaha tani, lalu isi tanggal mulai tanam, tanggal panen, dan periode.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="inline-flex h-9 items-center gap-2 rounded-md border border-line px-3 text-[13px] text-body transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+        >
+          <Icon name="arrow-left" size={15} />
+          Kembali
+        </button>
+      </div>
 
       {error && (
         <div className="mb-5 rounded-md border border-danger/30 bg-danger/10 px-4 py-3 text-[13px] text-danger">
@@ -296,6 +326,15 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
         addLabel="Tambah Biaya Admin"
         emptyText="Belum ada biaya admin. Klik Tambah Biaya Admin untuk mengisinya."
         placeholder="Contoh: Administrasi lahan"
+      />
+
+      <NominalForm
+        label="Sisa Uang di Tabungan"
+        description="Catat sisa uang di tabungan yang dipakai pada musim tanam ini."
+        totalLabel="Total sisa uang di tabungan"
+        value={sisaUangDitabungan}
+        onChange={setSisaUangDitabungan}
+        placeholder="Contoh: Rp 155.000"
       />
 
       <NominalForm

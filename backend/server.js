@@ -27,12 +27,13 @@ const fallbackLeaders = [
 ]
 
 const fallbackLahan = [
-  { id: 1, nama: 'Sawah Utara', pengelola: 'Ahmad Suryana', lokasi: 'Desa Margasari, Kec. Sukamaju', pemilik: 'Pak Amin', luas: '2,5 hektar' },
-  { id: 2, nama: 'Kebun Selatan', pengelola: 'Siti Aminah', lokasi: 'Desa Cempaka, Kec. Rajeg', pemilik: 'Bu Rina', luas: '1,75 hektar' },
-  { id: 3, nama: 'Lahan Timur', pengelola: 'Budi Santoso', lokasi: 'Kel. Sukahati, Kec. Cibinong', pemilik: 'Pak Joko', luas: '0,9 hektar' },
+  { id: 1, nama: 'Sawah Utara', pengelola: 'Ahmad Suryana', lokasi: 'Desa Margasari, Kec. Sukamaju', pemilik: 'Pak Amin', luas: '2,5 hektar', komoditasId: 1, komoditas: 'Padi' },
+  { id: 2, nama: 'Kebun Selatan', pengelola: 'Siti Aminah', lokasi: 'Desa Cempaka, Kec. Rajeg', pemilik: 'Bu Rina', luas: '1,75 hektar', komoditasId: 2, komoditas: 'Jagung' },
+  { id: 3, nama: 'Lahan Timur', pengelola: 'Budi Santoso', lokasi: 'Kel. Sukahati, Kec. Cibinong', pemilik: 'Pak Joko', luas: '0,9 hektar', komoditasId: 1, komoditas: 'Padi' },
 ]
 
 let demoLahan = [...fallbackLahan]
+let demoKomoditas = [{ id: 1, nama: 'Padi' }, { id: 2, nama: 'Jagung' }]
 
 let demoMusimTanam = [
   {
@@ -105,12 +106,14 @@ function lahanFromBody(body = {}) {
   const lokasi = String(body.lokasi || '').trim()
   const pemilik = String(body.pemilik || '').trim()
   const luas = String(body.luas || '').trim()
+  const komoditasId = body.komoditasId == null || body.komoditasId === '' ? null : Number(body.komoditasId)
 
   if (!nama || !pengelola || !lokasi || !pemilik || !luas) {
     return null
   }
 
-  return { nama, pengelola, lokasi, pemilik, luas }
+  if (komoditasId !== null && (!Number.isInteger(komoditasId) || komoditasId < 1)) return null
+  return { nama, pengelola, lokasi, pemilik, luas, komoditasId }
 }
 
 function rincianListFromBody(rows) {
@@ -212,6 +215,9 @@ function musimTanamFromBody(body = {}) {
   const periode = String(body.periode || '').trim()
   const modals = rincianListFromBody(body.modals)
   const biayaAdmin = rincianListFromBody(body.biayaAdmin ?? body.biaya_admin)
+  const sisaUangDitabungan = rincianListFromBody(
+    body.sisaUangDitabungan ?? body.sisa_uang_ditabungan,
+  )
   const biayaSewaLahan = rincianListFromBody(body.biayaSewaLahan ?? body.biaya_sewa_lahan)
   const pekerja = pekerjaListFromBody(body.pekerja)
   const biayaSaprotan = saprotanListFromBody(body.biayaSaprotan)
@@ -221,7 +227,7 @@ function musimTanamFromBody(body = {}) {
   const ujrohPelunasan = rincianListFromBody(body.ujrohPelunasan ?? body.ujroh)
   const bisarohZakat = rincianListFromBody(body.bisarohZakat ?? body.bisaroh_zakat)
   const groups = [
-    modals, biayaAdmin, biayaSewaLahan, pekerja, biayaSaprotan,
+    modals, biayaAdmin, sisaUangDitabungan, biayaSewaLahan, pekerja, biayaSaprotan,
     biayaOperasional, hasilPanen, paron, ujrohPelunasan, bisarohZakat,
   ]
   if (groups.some((group) => group === null)) return null
@@ -230,7 +236,7 @@ function musimTanamFromBody(body = {}) {
 
   return {
     lahanId, tanggalMulai, tanggalPanen, periode,
-    modals, biayaAdmin, biayaSewaLahan, pekerja, biayaSaprotan,
+    modals, biayaAdmin, sisaUangDitabungan, biayaSewaLahan, pekerja, biayaSaprotan,
     biayaOperasional, hasilPanen, paron, ujrohPelunasan, bisarohZakat,
   }
 }
@@ -240,13 +246,15 @@ function demoMusimWithNama(row) {
 }
 
 const emptyDetails = () => ({
-  modals: [], biayaAdmin: [], biayaSewaLahan: [], pekerja: [], biayaSaprotan: [],
-  biayaOperasional: [], hasilPanen: [], paron: [], ujrohPelunasan: [], bisarohZakat: [],
+  modals: [], biayaAdmin: [], sisaUangDitabungan: [], biayaSewaLahan: [], pekerja: [],
+  biayaSaprotan: [], biayaOperasional: [], hasilPanen: [], paron: [],
+  ujrohPelunasan: [], bisarohZakat: [],
 })
 
 const jenisRincian = [
   ['modal', 'modals'],
   ['biaya_admin', 'biayaAdmin'],
+  ['sisa_uang_ditabungan', 'sisaUangDitabungan'],
   ['biaya_sewa_lahan', 'biayaSewaLahan'],
   ['biaya_operasional', 'biayaOperasional'],
   ['hasil_panen', 'hasilPanen'],
@@ -468,6 +476,71 @@ app.get('/api/auth/me', requireAuth, (req, res) => {
   res.json({ user: req.user })
 })
 
+app.get('/api/komoditas', requireAuth, async (_req, res) => {
+  if (!isDbConfigured) return res.json(demoKomoditas)
+  try {
+    res.json(await query('SELECT id, nama FROM komoditas ORDER BY nama ASC'))
+  } catch (error) {
+    res.status(500).json({ message: 'Gagal memuat master komoditas.', detail: error.message })
+  }
+})
+
+app.post('/api/komoditas', requireAuth, async (req, res) => {
+  const nama = String(req.body?.nama || '').trim()
+  if (!nama) return res.status(400).json({ message: 'Nama komoditas wajib diisi.' })
+  if (!isDbConfigured) {
+    if (demoKomoditas.some((item) => item.nama.toLowerCase() === nama.toLowerCase())) {
+      return res.status(400).json({ message: 'Komoditas tersebut sudah ada.' })
+    }
+    const item = { id: Math.max(0, ...demoKomoditas.map((row) => row.id)) + 1, nama }
+    demoKomoditas.push(item)
+    return res.status(201).json(item)
+  }
+  try {
+    const result = await query('INSERT INTO komoditas (nama) VALUES (?)', [nama])
+    res.status(201).json({ id: result.insertId, nama })
+  } catch (error) {
+    res.status(error.code === 'ER_DUP_ENTRY' ? 400 : 500).json({ message: error.code === 'ER_DUP_ENTRY' ? 'Komoditas tersebut sudah ada.' : 'Gagal menyimpan komoditas.' })
+  }
+})
+
+app.put('/api/komoditas/:id', requireAuth, async (req, res) => {
+  const id = Number(req.params.id)
+  const nama = String(req.body?.nama || '').trim()
+  if (!nama) return res.status(400).json({ message: 'Nama komoditas wajib diisi.' })
+  if (!isDbConfigured) {
+    const index = demoKomoditas.findIndex((item) => item.id === id)
+    if (index < 0) return res.status(404).json({ message: 'Komoditas tidak ditemukan.' })
+    demoKomoditas[index] = { id, nama }
+    return res.json(demoKomoditas[index])
+  }
+  try {
+    const result = await query('UPDATE komoditas SET nama = ? WHERE id = ?', [nama, id])
+    if (!result.affectedRows) return res.status(404).json({ message: 'Komoditas tidak ditemukan.' })
+    res.json({ id, nama })
+  } catch (error) {
+    res.status(error.code === 'ER_DUP_ENTRY' ? 400 : 500).json({ message: error.code === 'ER_DUP_ENTRY' ? 'Komoditas tersebut sudah ada.' : 'Gagal memperbarui komoditas.' })
+  }
+})
+
+app.delete('/api/komoditas/:id', requireAuth, async (req, res) => {
+  const id = Number(req.params.id)
+  if (!isDbConfigured) {
+    if (!demoKomoditas.some((item) => item.id === id)) return res.status(404).json({ message: 'Komoditas tidak ditemukan.' })
+    demoKomoditas = demoKomoditas.filter((item) => item.id !== id)
+    demoLahan = demoLahan.map((lahan) => lahan.komoditasId === id ? { ...lahan, komoditasId: null, komoditas: '' } : lahan)
+    return res.json({ ok: true })
+  }
+  try {
+    await query('UPDATE lahan SET komoditas_id = NULL WHERE komoditas_id = ?', [id])
+    const result = await query('DELETE FROM komoditas WHERE id = ?', [id])
+    if (!result.affectedRows) return res.status(404).json({ message: 'Komoditas tidak ditemukan.' })
+    res.json({ ok: true })
+  } catch (error) {
+    res.status(500).json({ message: 'Gagal menghapus komoditas.', detail: error.message })
+  }
+})
+
 app.get('/api/dashboard/stats', async (_req, res) => {
   try {
     const rows = await query('SELECT stat_key, value, change_value FROM dashboard_stats')
@@ -508,9 +581,14 @@ app.get('/api/dashboard/leaders', async (_req, res) => {
 })
 
 app.get('/api/lahan', requireAuth, async (_req, res) => {
-  if (!isDbConfigured) return res.json(demoLahan)
+  if (!isDbConfigured) return res.json(demoLahan.map((lahan) => ({
+    ...lahan,
+    komoditas: demoKomoditas.find((item) => item.id === lahan.komoditasId)?.nama || '',
+  })))
   try {
-    res.json(await query('SELECT id, nama, pengelola, lokasi, pemilik, luas FROM lahan ORDER BY id DESC'))
+    res.json(await query(`SELECT l.id, l.nama, l.pengelola, l.lokasi, l.pemilik, l.luas,
+      l.komoditas_id AS komoditasId, COALESCE(k.nama, '') AS komoditas
+      FROM lahan l LEFT JOIN komoditas k ON k.id = l.komoditas_id ORDER BY l.id DESC`))
   } catch (error) {
     res.status(500).json({ message: 'Gagal memuat data lahan.', detail: error.message })
   }
@@ -523,15 +601,22 @@ app.post('/api/lahan', requireAuth, async (req, res) => {
   }
 
   if (!isDbConfigured) {
+    if (data.komoditasId && !demoKomoditas.some((item) => item.id === data.komoditasId)) {
+      return res.status(400).json({ message: 'Pilih komoditas yang tersedia.' })
+    }
     const item = { id: Math.max(0, ...demoLahan.map((row) => row.id)) + 1, ...data }
     demoLahan.push(item)
     return res.status(201).json(item)
   }
 
   try {
+    if (data.komoditasId) {
+      const komoditas = await query('SELECT id FROM komoditas WHERE id = ?', [data.komoditasId])
+      if (!komoditas.length) return res.status(400).json({ message: 'Pilih komoditas yang tersedia.' })
+    }
     const result = await query(
-      'INSERT INTO lahan (nama, pengelola, lokasi, pemilik, luas) VALUES (?, ?, ?, ?, ?)',
-      [data.nama, data.pengelola, data.lokasi, data.pemilik, data.luas],
+      'INSERT INTO lahan (nama, pengelola, lokasi, pemilik, luas, komoditas_id) VALUES (?, ?, ?, ?, ?, ?)',
+      [data.nama, data.pengelola, data.lokasi, data.pemilik, data.luas, data.komoditasId],
     )
     res.status(201).json({ id: result.insertId, ...data })
   } catch (error) {
@@ -549,14 +634,21 @@ app.put('/api/lahan/:id', requireAuth, async (req, res) => {
   if (!isDbConfigured) {
     const index = demoLahan.findIndex((row) => row.id === id)
     if (index === -1) return res.status(404).json({ message: 'Data lahan tidak ditemukan.' })
+    if (data.komoditasId && !demoKomoditas.some((item) => item.id === data.komoditasId)) {
+      return res.status(400).json({ message: 'Pilih komoditas yang tersedia.' })
+    }
     demoLahan[index] = { id, ...data }
     return res.json(demoLahan[index])
   }
 
   try {
+    if (data.komoditasId) {
+      const komoditas = await query('SELECT id FROM komoditas WHERE id = ?', [data.komoditasId])
+      if (!komoditas.length) return res.status(400).json({ message: 'Pilih komoditas yang tersedia.' })
+    }
     const result = await query(
-      'UPDATE lahan SET nama = ?, pengelola = ?, lokasi = ?, pemilik = ?, luas = ? WHERE id = ?',
-      [data.nama, data.pengelola, data.lokasi, data.pemilik, data.luas, id],
+      'UPDATE lahan SET nama = ?, pengelola = ?, lokasi = ?, pemilik = ?, luas = ?, komoditas_id = ? WHERE id = ?',
+      [data.nama, data.pengelola, data.lokasi, data.pemilik, data.luas, data.komoditasId, id],
     )
     if (!result.affectedRows) return res.status(404).json({ message: 'Data lahan tidak ditemukan.' })
     res.json({ id, ...data })

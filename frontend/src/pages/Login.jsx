@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api.js'
 import Icon from '../components/Icon.jsx'
 
@@ -9,6 +9,7 @@ export default function Login() {
   const expired = params.get('expired') === '1'
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -17,15 +18,15 @@ export default function Login() {
     setError('')
     setLoading(true)
     try {
-      const data = await api.login(username, password)
+      const data = await api.login(username.trim(), password)
       localStorage.setItem('lahan_token', data.token)
       localStorage.setItem('lahan_user', JSON.stringify(data.user))
-      navigate('/dashboard')
+      navigate('/dashboard', { replace: true })
     } catch (err) {
       const backendMati = err instanceof TypeError || /fetch|network/i.test(err.message || '')
       setError(
         backendMati
-          ? 'Backend belum berjalan. Jalankan npm.cmd run dev dulu.'
+          ? 'Tidak dapat terhubung ke server. Pastikan backend sudah berjalan (npm run dev).'
           : err.message || 'Nama pengguna atau kata sandi salah.',
       )
     } finally {
@@ -34,81 +35,120 @@ export default function Login() {
   }
 
   return (
-    <div
-      className="flex min-h-screen items-center justify-center bg-cover bg-center px-4 py-10"
-      style={{ backgroundImage: 'url(/images/auth-bg.jpg)' }}
-    >
-      <div className="grid w-full max-w-[1000px] overflow-hidden rounded-lg bg-white shadow-[0_3px_20px_rgba(0,0,0,0.1)] md:grid-cols-12">
-        <div
-          className="hidden bg-cover bg-center md:col-span-5 md:block lg:col-span-7"
-          style={{ backgroundImage: 'url(/images/auth-photo.jpg)' }}
-        />
-        <div className="bg-white md:col-span-7 lg:col-span-5">
-          <div className="p-5">
-            <div className="text-center">
-              <img src="/images/auth-icon.png" alt="Logo" className="mx-auto" />
-            </div>
-            <h2 className="mt-3 text-center text-[30px] font-normal text-ink">Masuk</h2>
-            <p className="text-center text-[14px] text-body">
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
+      <div className="w-full max-w-[420px]">
+        <div className="rounded-xl bg-white p-6 shadow-[0_3px_20px_rgba(0,0,0,0.1)] sm:p-8">
+          <div className="text-center">
+            <img src="/images/auth-icon.png" alt="Logo Aplikasi Lahan" className="mx-auto h-14 w-auto" />
+            <h1 className="mt-4 text-[28px] font-semibold text-ink">Masuk</h1>
+            <p className="mt-1 text-[14px] text-body">
               Masukkan nama pengguna dan kata sandi untuk mengakses panel admin.
             </p>
-            {expired && (
-              <p className="mt-3 rounded-md bg-[#fff3cf] px-3 py-2 text-[13px] text-[#8a5a00]">
-                Sesi berakhir. Silakan masuk kembali.
-              </p>
-            )}
-            <form className="mt-4" onSubmit={handleSubmit}>
-              <div className="mb-3">
-                <label className="mb-1 block text-[14px] font-medium text-ink" htmlFor="uname">
-                  Nama Pengguna
-                </label>
+          </div>
+
+          {expired && (
+            <p className="mt-5 flex items-start gap-2 rounded-md bg-[#fff3cf] px-3 py-2 text-[13px] text-[#8a5a00]">
+              <Icon name="alert-circle" size={16} className="mt-0.5" />
+              Sesi berakhir. Silakan masuk kembali.
+            </p>
+          )}
+
+          <form className="mt-6" onSubmit={handleSubmit} noValidate>
+            <div className="mb-4">
+              <label className="mb-1.5 block text-[14px] font-medium text-ink" htmlFor="uname">
+                Nama Pengguna
+              </label>
+              <div className="relative">
+                <Icon
+                  name="user"
+                  size={16}
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
+                />
                 <input
-                  className="h-11 w-full rounded border border-[#ced4da] px-3 text-[14px] outline-none focus:border-brand focus:ring-2 focus:ring-brand/25"
+                  className="h-11 w-full rounded-md border border-[#ced4da] pr-3 pl-9 text-[14px] text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25"
                   id="uname"
+                  name="username"
                   type="text"
-                  placeholder="masukkan nama pengguna"
+                  placeholder="Masukkan nama pengguna"
+                  autoComplete="username"
+                  autoFocus
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
                   required
                 />
               </div>
-              <div className="mb-3">
-                <label className="mb-1 block text-[14px] font-medium text-ink" htmlFor="pwd">
-                  Kata Sandi
-                </label>
+            </div>
+
+            <div className="mb-4">
+              <label className="mb-1.5 block text-[14px] font-medium text-ink" htmlFor="pwd">
+                Kata Sandi
+              </label>
+              <div className="relative">
+                <Icon
+                  name="lock"
+                  size={16}
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
+                />
                 <input
-                  className="h-11 w-full rounded border border-[#ced4da] px-3 text-[14px] outline-none focus:border-brand focus:ring-2 focus:ring-brand/25"
+                  className="h-11 w-full rounded-md border border-[#ced4da] pr-11 pl-9 text-[14px] text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/25"
                   id="pwd"
-                  type="password"
-                  placeholder="masukkan kata sandi"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Masukkan kata sandi"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   required
                 />
+                <button
+                  type="button"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1.5 text-muted transition-colors hover:text-ink focus:outline-none focus:ring-2 focus:ring-brand/25"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  aria-pressed={showPassword}
+                >
+                  <Icon name={showPassword ? 'eye-off' : 'eye'} size={16} />
+                </button>
               </div>
-              {error && (
-                <p className="mb-3 rounded bg-red-50 px-3 py-2 text-[13px] text-danger">{error}</p>
+            </div>
+
+            {error && (
+              <p className="mb-4 flex items-start gap-2 rounded-md bg-red-50 px-3 py-2 text-[13px] text-danger">
+                <Icon name="alert-triangle" size={16} className="mt-0.5" />
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-[15px] font-medium text-white transition-colors hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading && (
+                <span
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                  aria-hidden="true"
+                />
               )}
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex min-h-11 w-full items-center justify-center rounded bg-brand-dark px-4 text-[15px] text-white transition-opacity hover:opacity-90 disabled:opacity-60"
-              >
-                {loading ? 'Memproses…' : 'Masuk'}
-              </button>
-              <div className="mt-5 text-center text-[14px] text-body">
-                Belum punya akun? <Link to="/dashboard" className="text-danger hover:underline">Daftar</Link>
-              </div>
-            </form>
-            <p className="mt-6 text-center text-[12px] text-muted">
-              Demo: <span className="font-medium text-ink">admin</span> /{' '}
+              {loading ? 'Memproses…' : 'Masuk'}
+            </button>
+          </form>
+
+          <div className="mt-6 rounded-md border border-line bg-canvas px-3 py-2.5 text-[13px] text-body">
+            <p className="flex items-center gap-1.5 font-medium text-ink">
+              <Icon name="info" size={14} />
+              Akun demo
+            </p>
+            <p className="mt-1">
+              Nama pengguna <span className="font-medium text-ink">admin</span> · Kata sandi{' '}
               <span className="font-medium text-ink">admin123</span>
-              <span className="mt-1 flex items-center justify-center gap-1">
-                <Icon name="info" size={12} /> Tanpa koneksi database, tombol Masuk tetap membuka dasbor.
-              </span>
             </p>
           </div>
         </div>
+
+        <p className="mt-6 text-center text-[12px] text-muted">
+          © {new Date().getFullYear()} Aplikasi Lahan
+        </p>
       </div>
     </div>
   )

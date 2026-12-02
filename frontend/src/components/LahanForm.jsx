@@ -24,7 +24,7 @@ function Field({ label, required, children }) {
   )
 }
 
-export default function LahanForm({ initial, onSubmit, saving }) {
+export default function LahanForm({ initial, komoditasOptions = [], onSubmit, saving }) {
   const [form, setForm] = useState(emptyForm)
   const [error, setError] = useState('')
 
@@ -53,6 +53,7 @@ export default function LahanForm({ initial, onSubmit, saving }) {
       lokasi: form.lokasi.trim(),
       pemilik: form.pemilik.trim(),
       luas: form.luas.trim(),
+      komoditasId: form.komoditasId ? Number(form.komoditasId) : null,
     })
   }
 
@@ -108,6 +109,16 @@ export default function LahanForm({ initial, onSubmit, saving }) {
             onChange={(event) => change('luas', event.target.value)}
             placeholder="Contoh: 2,5 hektar"
           />
+        </Field>
+        <Field label="Komoditas">
+          <select
+            className={inputClass}
+            value={form.komoditasId || ''}
+            onChange={(event) => change('komoditasId', event.target.value)}
+          >
+            <option value="">-- Pilih Komoditas --</option>
+            {komoditasOptions.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}
+          </select>
         </Field>
       </div>
 

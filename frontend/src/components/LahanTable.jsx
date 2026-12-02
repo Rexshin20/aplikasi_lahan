@@ -5,7 +5,7 @@ export default function LahanTable({ items = [], loading, onEdit, onDelete }) {
   const [search, setSearch] = useState('')
 
   const filtered = items.filter((item) =>
-    [item.nama, item.pengelola, item.lokasi, item.pemilik]
+    [item.nama, item.komoditas, item.pengelola, item.lokasi, item.pemilik]
       .join(' ')
       .toLowerCase()
       .includes(search.toLowerCase()),
@@ -28,10 +28,11 @@ export default function LahanTable({ items = [], loading, onEdit, onDelete }) {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left text-[13px]">
+        <table className="w-full min-w-[850px] text-left text-[13px]">
           <thead className="bg-[#f6f8fb] text-[12px] uppercase tracking-wide text-muted">
             <tr>
               <th className="px-6 py-3 font-medium">Nama Lahan</th>
+              <th className="px-4 py-3 font-medium">Komoditas</th>
               <th className="px-4 py-3 font-medium">Pengelola</th>
               <th className="px-4 py-3 font-medium">Lokasi Lahan</th>
               <th className="px-4 py-3 font-medium">Pemilik Lahan</th>
@@ -42,12 +43,12 @@ export default function LahanTable({ items = [], loading, onEdit, onDelete }) {
           <tbody className="divide-y divide-line">
             {loading && (
               <tr>
-                <td colSpan={6} className="px-6 py-10 text-center text-body">Memuat data lahan...</td>
+                <td colSpan={7} className="px-6 py-10 text-center text-body">Memuat data lahan...</td>
               </tr>
             )}
             {!loading && filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-6 py-10 text-center text-body">
+                <td colSpan={7} className="px-6 py-10 text-center text-body">
                   {items.length ? 'Tidak ada lahan yang cocok.' : 'Belum ada data lahan.'}
                 </td>
               </tr>
@@ -56,6 +57,7 @@ export default function LahanTable({ items = [], loading, onEdit, onDelete }) {
               filtered.map((item) => (
                 <tr key={item.id} className="transition-colors hover:bg-[#f9fbfd]">
                   <td className="whitespace-nowrap px-6 py-4 font-medium text-ink">{item.nama}</td>
+                  <td className="px-4 py-4 text-body">{item.komoditas || '-'}</td>
                   <td className="px-4 py-4 text-body">{item.pengelola}</td>
                   <td className="px-4 py-4 text-body">{item.lokasi}</td>
                   <td className="px-4 py-4 text-body">{item.pemilik}</td>

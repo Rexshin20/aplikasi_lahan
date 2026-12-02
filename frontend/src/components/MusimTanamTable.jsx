@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Icon from './Icon.jsx'
 import { rupiah, tanggalPendek } from '../lib/format.js'
 
@@ -84,7 +85,7 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
               <th className="px-4 py-3 font-medium">Total Paron</th>
               <th className="px-4 py-3 font-medium">Total Ujroh &amp; Pelunasan</th>
               <th className="px-4 py-3 font-medium">Total Bisaroh &amp; Zakat</th>
-              <th className="px-6 py-3 text-right font-medium">Aksi</th>
+              <th className="sticky right-0 z-20 w-[148px] min-w-[148px] bg-[#f6f8fb] px-3 py-3 text-center font-medium shadow-[-8px_0_12px_-10px_rgba(16,24,40,0.35)]">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -117,21 +118,35 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'paron'))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'ujrohPelunasan'))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'bisarohZakat'))}</td>
-                  <td className="whitespace-nowrap px-6 py-4 text-right">
+                  <td className="sticky right-0 z-10 w-[148px] min-w-[148px] bg-white px-3 py-4 shadow-[-8px_0_12px_-10px_rgba(16,24,40,0.35)]">
+                    <div className="flex items-center justify-center gap-0">
+                    <Link
+                      to={`/aplikasi/musim-tanam/${item.id}/laporan`}
+                      aria-label="Lihat laporan"
+                      title="Laporan"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-success transition-colors hover:bg-success/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    >
+                      <Icon name="file-text" size={16} />
+                    </Link>
                     <button
                       type="button"
                       onClick={() => onEdit?.(item)}
-                      className="mr-3 min-h-11 px-2 text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                      aria-label="Ubah catatan"
+                      title="Ubah"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-brand transition-colors hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
-                      Ubah
+                      <Icon name="edit-2" size={16} />
                     </button>
                     <button
                       type="button"
                       onClick={() => onDelete?.(item)}
-                      className="min-h-11 px-2 text-danger hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                      aria-label="Hapus catatan"
+                      title="Hapus"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-danger transition-colors hover:bg-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
-                      Hapus
+                      <Icon name="trash-2" size={16} />
                     </button>
+                    </div>
                   </td>
                 </tr>
               ))}

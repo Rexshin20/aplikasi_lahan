@@ -9,10 +9,12 @@ export default function InputLahan() {
   const [params] = useSearchParams()
   const editId = params.get('edit')
   const [initial, setInitial] = useState(null)
+  const [komoditasOptions, setKomoditasOptions] = useState([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
+    api.komoditas().then(setKomoditasOptions).catch((err) => setError(err.message))
     if (!editId) {
       setInitial(null)
       return
@@ -47,7 +49,7 @@ export default function InputLahan() {
           {error}
         </div>
       )}
-      <LahanForm initial={initial} onSubmit={submit} saving={saving} />
+      <LahanForm initial={initial} komoditasOptions={komoditasOptions} onSubmit={submit} saving={saving} />
     </LahanLayout>
   )
 }

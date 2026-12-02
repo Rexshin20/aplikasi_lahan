@@ -24,6 +24,7 @@ const menu = [
         children: [
           { label: 'View Lahan', to: '/lahan/view' },
           { label: 'Input Lahan', to: '/lahan/input' },
+          { label: 'Master Komoditas', to: '/lahan/komoditas' },
         ],
       },
       {
