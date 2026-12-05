@@ -5,8 +5,8 @@
   --font-sans: "Rubik", ui-sans-serif, system-ui, sans-serif;
   --font-lp: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
-  /* Palet template dashboard (src/scss/config/default/_variables.scss) */
-  --color-brand: #4a5fcc;
+  /* Palet hijau pertanian */
+  --color-brand: #24834f;
   --color-brand-dark: #212529;
   --color-ink: #1c2d41;
   --color-body: #5a6a85;
@@ -14,8 +14,8 @@
   --color-line: #e9ecef;
   --color-canvas: #f9fbfd;
   --color-danger: #d81b48;
-  --color-success: #0f7a56;
-  --color-cyan: #0b6477;
+  --color-success: #187446;
+  --color-cyan: #287d68;
   --color-warning: #a15c00;
 
   /* Palet landing page (landingpage/style.css) */

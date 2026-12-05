@@ -39,10 +39,10 @@ export default function Login() {
       <div className="w-full max-w-[420px]">
         <div className="rounded-xl bg-white p-6 shadow-[0_3px_20px_rgba(0,0,0,0.1)] sm:p-8">
           <div className="text-center">
-            <img src="/images/auth-icon.png" alt="Logo Aplikasi Lahan" className="mx-auto h-14 w-auto" />
+            <img src="/images/logo-cinde.jpeg" alt="Koperasi Konsumen Cinde Barokah Sejahtera" className="mx-auto h-20 w-20 object-contain" />
             <h1 className="mt-4 text-[28px] font-semibold text-ink">Masuk</h1>
             <p className="mt-1 text-[14px] text-body">
-              Masukkan nama pengguna dan kata sandi untuk mengakses panel admin.
+              Masukkan nama pengguna dan kata sandi untuk mengakses panel pengelolaan.
             </p>
           </div>
 

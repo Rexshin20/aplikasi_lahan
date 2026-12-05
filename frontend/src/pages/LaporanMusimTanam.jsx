@@ -69,10 +69,22 @@ function ReportTable({ columns, rows, footer, empty = 'Tidak ada data.' }) {
   )
 }
 
+const yellowSectionTitles = new Set([
+  'Modal',
+  'Biaya Admin, Ujroh & Pelunasan',
+  'Biaya Pekerja',
+  'Biaya Saprotan',
+  'Biaya Operasional',
+  'Bisaroh & Zakat',
+  'Biaya Sewa Lahan',
+])
+
 function Section({ title, children, className = '' }) {
+  const titleClass = yellowSectionTitles.has(title) ? 'laporan-section-title--kuning' : ''
+
   return (
     <section className={`laporan-section ${className}`}>
-      <h2 className="laporan-section-title">{title}</h2>
+      <h2 className={`laporan-section-title ${titleClass}`}>{title}</h2>
       {children}
     </section>
   )
@@ -298,10 +310,6 @@ export default function LaporanMusimTanam() {
           <div className="laporan-signature-space" />
           <p className="laporan-signature-name">{KOPERASI.direktur}</p>
         </div>
-
-        <p className="laporan-footer-note">
-          Dicetak dari Aplikasi Lahan pada {hariTanggal(new Date())}
-        </p>
 
         {adaRincian && (
           <div className="laporan-detail">

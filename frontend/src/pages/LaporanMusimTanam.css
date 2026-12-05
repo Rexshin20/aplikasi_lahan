@@ -66,8 +66,12 @@
 }
 
 .laporan-section-title--kuning {
+  border-color: #d7ad19;
   background: #f5cf3a;
-  color: #1b5e20;
+  color: #111;
+  text-align: center;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .laporan-section-subtitle {

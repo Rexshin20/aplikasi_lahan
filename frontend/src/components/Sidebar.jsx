@@ -9,9 +9,6 @@ const menu = [
     section: 'Aplikasi',
     items: [
       { label: 'Catat Musim Tanam', icon: 'calendar', to: '/aplikasi/musim-tanam' },
-      { label: 'Daftar Tiket', icon: 'tag' },
-      { label: 'Chat', icon: 'message-square' },
-      { label: 'Kalender', icon: 'calendar' },
     ],
   },
   { divider: true },
@@ -35,52 +32,6 @@ const menu = [
           { label: 'Input Obat/Saprotan', to: '/obat/input' },
         ],
       },
-      {
-        label: 'Formulir',
-        icon: 'file-text',
-        children: ['Input Formulir', 'Grid Formulir', 'Kotak Centang & Radio'],
-      },
-      {
-        label: 'Tabel',
-        icon: 'grid',
-        children: ['Tabel Dasar', 'Tabel Gelap', 'Ukuran Tabel', 'Tabel Berwarna', 'Datatable Dasar'],
-      },
-      {
-        label: 'Grafik',
-        icon: 'bar-chart',
-        children: ['Grafik Morris', 'ChartJs', 'Grafik Knob'],
-      },
-      {
-        label: 'Elemen UI',
-        icon: 'box',
-        children: [
-          'Tombol', 'Modal', 'Tab', 'Tooltip & Popover', 'Notifikasi', 'Bilah Progres',
-          'Tipografi', 'Bootstrap UI', 'Rute Navigasi', 'Daftar Media', 'Grid',
-          'Karusel', 'Scrollspy', 'Toast', 'Spinner',
-        ],
-      },
-      { label: 'Kartu', icon: 'sidebar' },
-    ],
-  },
-  { divider: true },
-  {
-    section: 'Autentikasi',
-    items: [
-      { label: 'Masuk', icon: 'lock', to: '/login' },
-      { label: 'Daftar', icon: 'lock' },
-      {
-        label: 'Ikon',
-        icon: 'feather',
-        children: ['Ikon Fontawesome', 'Ikon Simple Line'],
-      },
-    ],
-  },
-  { divider: true },
-  {
-    section: 'Lainnya',
-    items: [
-      { label: 'Keluar', icon: 'log-out', to: '/login' },
-      { label: 'Dropdown multi-level', icon: 'crosshair', children: ['Butir 1.1', 'Butir 1.2', 'Butir 1.3'] },
     ],
   },
 ]
@@ -97,7 +48,7 @@ function LinkItem({ item, active }) {
     <Link
       to={item.to}
       className={`flex min-h-11 items-center gap-3 px-[30px] py-2 text-[14px] transition-colors hover:text-brand ${
-        active ? 'bg-gradient-to-r from-[#6a55c4] to-[#4a5fcc] text-white hover:text-white [&_svg]:!text-white' : 'text-[#2a3547]'
+        active ? 'bg-gradient-to-r from-[#17633c] to-[#24834f] text-white hover:text-white [&_svg]:!text-white' : 'text-[#2a3547]'
       }`}
     >
       {content}
