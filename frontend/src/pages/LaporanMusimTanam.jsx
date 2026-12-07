@@ -531,10 +531,6 @@ export default function LaporanMusimTanam() {
           </div>
         )}
 
-        <p className="laporan-footer-note no-print">
-          Laporan ini dihitung otomatis dari catatan musim tanam. Periksa kembali sebelum
-          dicetak.
-        </p>
       </div>
     </div>
   )

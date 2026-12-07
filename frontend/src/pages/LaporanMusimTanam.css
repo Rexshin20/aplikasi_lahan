@@ -270,17 +270,6 @@
   text-underline-offset: 3px;
 }
 
-.laporan-footer-note {
-  margin-top: 10px;
-  padding-top: 5px;
-  border-top: 1px solid #d5dce5;
-  color: #667085;
-  font-size: 8.5px;
-  text-align: right;
-}
-
-
-
 .laporan-toolbar {
   position: sticky;
   top: 0;
@@ -340,10 +329,6 @@
   .laporan-section--first {
     break-inside: avoid;
     page-break-inside: avoid;
-  }
-
-  .laporan-footer-note {
-    display: none;
   }
 
   * {
