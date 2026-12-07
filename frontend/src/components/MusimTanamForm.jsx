@@ -208,11 +208,12 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
   }
 
   function changeTahun(value) {
-    if (!value) {
+    const tahunBaru = String(value ?? '').replace(/[^\d]/g, '')
+    if (!tahunBaru) {
       change('periode', '')
       return
     }
-    change('periode', `${musim || '1'}/${value}`)
+    change('periode', `${musim || '1'}/${tahunBaru}`)
   }
 
   function submit(event) {
@@ -337,10 +338,10 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
           <div className="grid grid-cols-[1.3fr_1fr] gap-3">
             <input
               aria-label="Musim tanam"
-              type="number"
+              type="text"
               inputMode="numeric"
-              min="1"
-              step="1"
+              pattern="[0-9]*"
+              autoComplete="off"
               list="pilihan-musim"
               className={inputClass}
               value={musim}
@@ -349,10 +350,10 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
             />
             <input
               aria-label="Tahun musim tanam"
-              type="number"
+              type="text"
               inputMode="numeric"
-              min="2000"
-              max="2100"
+              pattern="[0-9]*"
+              autoComplete="off"
               className={inputClass}
               value={tahun}
               onChange={(event) => changeTahun(event.target.value)}
