@@ -94,6 +94,18 @@ const BAGIAN_RINCIAN = [
   { kunci: 'hasilPanen', label: 'Hasil Panen' },
 ]
 
+const BAGIAN_MODAL = ['pembiayaan', 'sisaUang', 'hasilPanen']
+const BAGIAN_BIAYA = BAGIAN_RINCIAN.map((bagian) => bagian.kunci).filter(
+  (kunci) => !BAGIAN_MODAL.includes(kunci),
+)
+
+const PRESET_BAGIAN = [
+  { label: 'Semua', kunci: BAGIAN_RINCIAN.map((bagian) => bagian.kunci) },
+  { label: 'Modal saja', kunci: BAGIAN_MODAL },
+  { label: 'Biaya saja', kunci: BAGIAN_BIAYA },
+  { label: 'Tanpa rincian', kunci: [] },
+]
+
 function Section({ title, children, className = '' }) {
   const titleClass = yellowSectionTitles.has(title) ? 'laporan-section-title--kuning' : ''
 
@@ -147,8 +159,15 @@ export default function LaporanMusimTanam() {
     })
   }
 
-  function pilihSemuaBagian() {
-    setBagianTerpilih(new Set(BAGIAN_RINCIAN.map((bagian) => bagian.kunci)))
+  function terapkanPreset(kunciTerpilih) {
+    setBagianTerpilih(new Set(kunciTerpilih))
+  }
+
+  function presetAktif(kunciPreset) {
+    return (
+      bagianTerpilih.size === kunciPreset.length &&
+      kunciPreset.every((kunci) => bagianTerpilih.has(kunci))
+    )
   }
 
   useEffect(() => {
@@ -270,15 +289,24 @@ export default function LaporanMusimTanam() {
               <Icon name="chevron-down" size={14} />
             </summary>
             <div className="absolute right-0 z-30 mt-2 w-72 max-w-[85vw] rounded-lg border border-line bg-white p-4 shadow-xl">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-[13px] font-medium text-ink">Bagian PDF</span>
-                <button
-                  type="button"
-                  onClick={pilihSemuaBagian}
-                  className="text-[12px] font-medium text-brand hover:underline"
-                >
-                  Pilih semua
-                </button>
+              <div className="mb-3">
+                <span className="mb-2 block text-[13px] font-medium text-ink">Bagian PDF</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESET_BAGIAN.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => terapkanPreset(preset.kunci)}
+                      className={`rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                        presetAktif(preset.kunci)
+                          ? 'border-brand bg-brand text-white'
+                          : 'border-line text-body hover:border-brand hover:text-brand'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
                 {BAGIAN_RINCIAN.map((bagian) => (
@@ -297,7 +325,7 @@ export default function LaporanMusimTanam() {
                 ))}
               </div>
               <p className="mt-3 border-t border-line pt-2 text-[12px] leading-5 text-muted">
-                Identitas &amp; Ringkasan Keuangan selalu ikut. Centang bagian rincian yang mau dicetak.
+                Identitas &amp; Ringkasan Keuangan selalu ikut. Pilih preset atau centang bagian rincian yang mau dicetak.
               </p>
             </div>
           </details>
