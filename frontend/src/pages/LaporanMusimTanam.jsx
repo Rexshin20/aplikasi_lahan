@@ -81,6 +81,19 @@ const yellowSectionTitles = new Set([
   'Bisaroh & Zakat',
 ])
 
+const BAGIAN_RINCIAN = [
+  { kunci: 'pembiayaan', label: 'Pembiayaan' },
+  { kunci: 'biayaAdmin', label: 'Biaya Admin' },
+  { kunci: 'ujroh', label: 'Ujroh' },
+  { kunci: 'pelunasan', label: 'Pelunasan' },
+  { kunci: 'sisaUang', label: 'Sisa Uang di Tabungan' },
+  { kunci: 'pekerja', label: 'Biaya Pekerja' },
+  { kunci: 'saprotan', label: 'Biaya Saprotan' },
+  { kunci: 'operasional', label: 'Biaya Operasional' },
+  { kunci: 'bisaroh', label: 'Bisaroh & Zakat' },
+  { kunci: 'hasilPanen', label: 'Hasil Panen' },
+]
+
 function Section({ title, children, className = '' }) {
   const titleClass = yellowSectionTitles.has(title) ? 'laporan-section-title--kuning' : ''
 
@@ -121,6 +134,22 @@ export default function LaporanMusimTanam() {
   const [lahan, setLahan] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [bagianTerpilih, setBagianTerpilih] = useState(
+    () => new Set(BAGIAN_RINCIAN.map((bagian) => bagian.kunci)),
+  )
+
+  function toggleBagian(kunci, dipilih) {
+    setBagianTerpilih((state) => {
+      const berikut = new Set(state)
+      if (dipilih) berikut.add(kunci)
+      else berikut.delete(kunci)
+      return berikut
+    })
+  }
+
+  function pilihSemuaBagian() {
+    setBagianTerpilih(new Set(BAGIAN_RINCIAN.map((bagian) => bagian.kunci)))
+  }
 
   useEffect(() => {
     let aktif = true
@@ -234,6 +263,44 @@ export default function LaporanMusimTanam() {
               Pratinjau laporan. Klik Cetak lalu pilih Simpan sebagai PDF.
             </p>
           </div>
+          <details className="relative">
+            <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-[60px] border border-line bg-white px-5 text-[13px] font-medium text-brand transition-colors hover:bg-brand/5 [&::-webkit-details-marker]:hidden">
+              <Icon name="list" size={16} />
+              Pilih Bagian ({bagianTerpilih.size}/{BAGIAN_RINCIAN.length})
+              <Icon name="chevron-down" size={14} />
+            </summary>
+            <div className="absolute right-0 z-30 mt-2 w-72 max-w-[85vw] rounded-lg border border-line bg-white p-4 shadow-xl">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-[13px] font-medium text-ink">Bagian PDF</span>
+                <button
+                  type="button"
+                  onClick={pilihSemuaBagian}
+                  className="text-[12px] font-medium text-brand hover:underline"
+                >
+                  Pilih semua
+                </button>
+              </div>
+              <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
+                {BAGIAN_RINCIAN.map((bagian) => (
+                  <label
+                    key={bagian.kunci}
+                    className="flex cursor-pointer items-center gap-2 text-[13px] text-body"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={bagianTerpilih.has(bagian.kunci)}
+                      onChange={(event) => toggleBagian(bagian.kunci, event.target.checked)}
+                      className="h-4 w-4 accent-[#17633c]"
+                    />
+                    {bagian.label}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-3 border-t border-line pt-2 text-[12px] leading-5 text-muted">
+                Identitas &amp; Ringkasan Keuangan selalu ikut. Centang bagian rincian yang mau dicetak.
+              </p>
+            </div>
+          </details>
           <button
             type="button"
             onClick={() => window.print()}
@@ -315,39 +382,39 @@ export default function LaporanMusimTanam() {
           <p className="laporan-signature-name">{KOPERASI.direktur}</p>
         </div>
 
-        {adaRincian && (
+        {adaRincian && bagianTerpilih.size > 0 && (
           <div className="laporan-detail">
-            {item.modals?.length > 0 && (
+            {bagianTerpilih.has('pembiayaan') && item.modals?.length > 0 && (
               <Section title="Pembiayaan">
                 <RincianTable rows={item.modals} label="Rincian" />
               </Section>
             )}
 
-            {item.biayaAdmin?.length > 0 && (
+            {bagianTerpilih.has('biayaAdmin') && item.biayaAdmin?.length > 0 && (
               <Section title="Biaya Admin">
                 <RincianTable rows={item.biayaAdmin} label="Rincian" />
               </Section>
             )}
 
-            {item.ujroh?.length > 0 && (
+            {bagianTerpilih.has('ujroh') && item.ujroh?.length > 0 && (
               <Section title="Ujroh">
                 <RincianTable rows={item.ujroh} label="Rincian" />
               </Section>
             )}
 
-            {item.pelunasan?.length > 0 && (
+            {bagianTerpilih.has('pelunasan') && item.pelunasan?.length > 0 && (
               <Section title="Pelunasan">
                 <RincianTable rows={item.pelunasan} label="Rincian" />
               </Section>
             )}
 
-            {item.sisaUangDitabungan?.length > 0 && (
+            {bagianTerpilih.has('sisaUang') && item.sisaUangDitabungan?.length > 0 && (
               <Section title="Sisa Uang di Tabungan">
                 <RincianTable rows={item.sisaUangDitabungan} label="Rincian" />
               </Section>
             )}
 
-            {item.pekerja?.length > 0 && (
+            {bagianTerpilih.has('pekerja') && item.pekerja?.length > 0 && (
               <Section title="Biaya Pekerja">
                 <ReportTable
                   columns={[
@@ -374,7 +441,7 @@ export default function LaporanMusimTanam() {
               </Section>
             )}
 
-            {item.biayaSaprotan?.length > 0 && (
+            {bagianTerpilih.has('saprotan') && item.biayaSaprotan?.length > 0 && (
               <Section title="Biaya Saprotan">
                 <ReportTable
                   columns={[
@@ -403,23 +470,27 @@ export default function LaporanMusimTanam() {
               </Section>
             )}
 
-            <Section title="Biaya Operasional">
-              {item.biayaOperasional?.length > 0 ? (
-                <RincianTable rows={item.biayaOperasional} label="Rincian" />
-              ) : (
-                <p className="laporan-empty">Belum ada rincian.</p>
-              )}
-            </Section>
+            {bagianTerpilih.has('operasional') && (
+              <Section title="Biaya Operasional">
+                {item.biayaOperasional?.length > 0 ? (
+                  <RincianTable rows={item.biayaOperasional} label="Rincian" />
+                ) : (
+                  <p className="laporan-empty">Belum ada rincian.</p>
+                )}
+              </Section>
+            )}
 
-            <Section title="Bisaroh & Zakat">
-              {item.bisarohZakat?.length > 0 ? (
-                <RincianTable rows={item.bisarohZakat} label="Rincian" />
-              ) : (
-                <p className="laporan-empty">Belum ada rincian.</p>
-              )}
-            </Section>
+            {bagianTerpilih.has('bisaroh') && (
+              <Section title="Bisaroh & Zakat">
+                {item.bisarohZakat?.length > 0 ? (
+                  <RincianTable rows={item.bisarohZakat} label="Rincian" />
+                ) : (
+                  <p className="laporan-empty">Belum ada rincian.</p>
+                )}
+              </Section>
+            )}
 
-            {item.hasilPanen?.length > 0 && (
+            {bagianTerpilih.has('hasilPanen') && item.hasilPanen?.length > 0 && (
               <Section title="Hasil Panen">
                 <RincianTable rows={item.hasilPanen} label="Rincian" />
               </Section>
