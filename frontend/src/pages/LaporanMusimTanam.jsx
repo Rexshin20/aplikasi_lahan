@@ -94,10 +94,16 @@ const BAGIAN_RINCIAN = [
   { kunci: 'hasilPanen', label: 'Hasil Panen' },
 ]
 
-const BAGIAN_MODAL = ['pembiayaan', 'sisaUang', 'hasilPanen']
-const BAGIAN_BIAYA = BAGIAN_RINCIAN.map((bagian) => bagian.kunci).filter(
-  (kunci) => !BAGIAN_MODAL.includes(kunci),
-)
+const BAGIAN_MODAL = ['pembiayaan']
+const BAGIAN_BIAYA = [
+  'biayaAdmin',
+  'ujroh',
+  'pelunasan',
+  'pekerja',
+  'saprotan',
+  'operasional',
+  'bisaroh',
+]
 
 const PRESET_BAGIAN = [
   { label: 'Hasil Akhir', kunci: [] },
