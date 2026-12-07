@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from './Icon.jsx'
+import { api } from '../lib/api.js'
 
 const emptyForm = {
   nama: '',
@@ -27,13 +28,37 @@ function Field({ label, required, children }) {
 export default function LahanForm({ initial, komoditasOptions = [], onSubmit, saving }) {
   const [form, setForm] = useState(emptyForm)
   const [error, setError] = useState('')
+  const [opsiKomoditas, setOpsiKomoditas] = useState(komoditasOptions)
 
   useEffect(() => {
     setForm(initial ? { ...emptyForm, ...initial } : emptyForm)
   }, [initial])
 
+  useEffect(() => {
+    setOpsiKomoditas(komoditasOptions)
+  }, [komoditasOptions])
+
   function change(key, value) {
     setForm((state) => ({ ...state, [key]: value }))
+  }
+
+  async function changeKomoditas(value) {
+    if (value !== '__baru') {
+      change('komoditasId', value)
+      return
+    }
+    const nama = window.prompt('Nama komoditas baru (misalnya: Kedelai)')
+    if (!nama?.trim()) return
+    try {
+      const baru = await api.createKomoditas({ nama: nama.trim() })
+      setOpsiKomoditas((state) =>
+        state.some((item) => item.id === baru.id) ? state : [...state, baru],
+      )
+      change('komoditasId', String(baru.id))
+      setError('')
+    } catch (err) {
+      setError(err.message || 'Gagal menambah komoditas.')
+    }
   }
 
   function submit(event) {
@@ -114,10 +139,11 @@ export default function LahanForm({ initial, komoditasOptions = [], onSubmit, sa
           <select
             className={inputClass}
             value={form.komoditasId || ''}
-            onChange={(event) => change('komoditasId', event.target.value)}
+            onChange={(event) => changeKomoditas(event.target.value)}
           >
             <option value="">-- Pilih Komoditas --</option>
-            {komoditasOptions.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}
+            {opsiKomoditas.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}
+            <option value="__baru">+ Tambah komoditas baru...</option>
           </select>
         </Field>
       </div>

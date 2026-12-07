@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Icon from './Icon.jsx'
 import RincianBiayaForm from './RincianBiayaForm.jsx'
 import NominalForm from './NominalForm.jsx'
@@ -320,16 +321,24 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
 
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="Identitas Usaha Tani" required>
-          <select
-            className={inputClass}
-            value={form.lahanId}
-            onChange={(event) => change('lahanId', event.target.value)}
-          >
-            <option value="">-- Pilih Usaha Tani --</option>
-            {lahanOptions.map((lahan) => (
-              <option key={lahan.id} value={lahan.id}>{lahan.nama}{lahan.komoditas ? ` — ${lahan.komoditas}` : ''}</option>
-            ))}
-          </select>
+          <>
+            <select
+              className={inputClass}
+              value={form.lahanId}
+              onChange={(event) => change('lahanId', event.target.value)}
+            >
+              <option value="">-- Pilih Usaha Tani --</option>
+              {lahanOptions.map((lahan) => (
+                <option key={lahan.id} value={lahan.id}>{lahan.nama}{lahan.komoditas ? ` — ${lahan.komoditas}` : ''}</option>
+              ))}
+            </select>
+            <span className="mt-2 block text-[12px] text-muted">
+              Komoditas lahannya belum ada atau mau tambah jenis tanaman?{' '}
+              <Link to="/lahan/komoditas" className="font-medium text-brand hover:underline">
+                Atur di Master Komoditas
+              </Link>
+            </span>
+          </>
         </Field>
         <div>
           <span className="mb-2 block text-[13px] font-medium text-ink">

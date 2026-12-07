@@ -21,9 +21,9 @@ const menu = [
         children: [
           { label: 'View Lahan', to: '/lahan/view' },
           { label: 'Input Lahan', to: '/lahan/input' },
-          { label: 'Master Komoditas', to: '/lahan/komoditas' },
         ],
       },
+      { label: 'Master Komoditas', icon: 'tag', to: '/lahan/komoditas' },
       {
         label: 'Obat/Saprotan',
         icon: 'package',
