@@ -63,18 +63,6 @@ export default function Dashboard() {
     obat: data.obat === null ? null : data.obat.length,
   }
   const angka = (value) => value === null ? '—' : value.toLocaleString('id-ID')
-  const keuangan = (data.musim || []).reduce(
-    (total, item) => {
-      const r = hitungRingkasan(item)
-      return {
-        modal: total.modal + r.totalModal,
-        biaya: total.biaya + r.totalBiaya,
-        labaRugi: total.labaRugi + r.labaRugi,
-        modalAkhir: total.modalAkhir + r.modalAkhir,
-      }
-    },
-    { modal: 0, biaya: 0, labaRugi: 0, modalAkhir: 0 },
-  )
   const catatanTerbaru = [...(data.musim || [])].sort((a, b) => b.id - a.id).slice(0, 4)
   const labelMusim = (periode) => {
     const [musim, tahun] = String(periode || '').split('/')
@@ -102,24 +90,6 @@ export default function Dashboard() {
             <SummaryCard icon="map" label="Total Lahan" value={angka(counts.lahan)} detail="Lahan terdaftar" tone="bg-[#e9f8f0] text-success" />
             <SummaryCard icon="calendar" label="Catatan Musim Tanam" value={angka(counts.musim)} detail="Seluruh periode tercatat" tone="bg-[#e9f5ed] text-brand" />
             <SummaryCard icon="package" label="Obat & Saprotan" value={angka(counts.obat)} detail="Jenis persediaan terdata" tone="bg-[#fff4e5] text-warning" />
-          </section>
-
-          <section className="mt-8" aria-label="Ringkasan keuangan">
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-semibold text-ink">Ringkasan Keuangan</h2>
-                <p className="mt-1 text-sm text-body">Total dari {angka(counts.musim)} catatan musim tanam.</p>
-              </div>
-              <Link to="/aplikasi/musim-tanam" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
-                Lihat semua catatan <Icon name="arrow-right" size={15} />
-              </Link>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <SummaryCard icon="dollar-sign" label="Total Modal" value={data.musim === null ? '—' : rupiah(keuangan.modal)} detail="Pembiayaan + hasil panen" tone="bg-[#e9f5ed] text-brand" />
-              <SummaryCard icon="shopping-cart" label="Total Biaya" value={data.musim === null ? '—' : rupiah(keuangan.biaya)} detail="Seluruh biaya tercatat" tone="bg-[#fff4e5] text-warning" />
-              <SummaryCard icon={keuangan.labaRugi < 0 ? 'trending-down' : 'trending-up'} label="Laba/Rugi" value={data.musim === null ? '—' : rupiah(keuangan.labaRugi)} detail={keuangan.labaRugi > 0 ? 'Total laba' : keuangan.labaRugi < 0 ? 'Total rugi' : 'Impas'} tone={keuangan.labaRugi < 0 ? 'bg-[#ffe8ed] text-danger' : 'bg-[#e9f8f0] text-success'} />
-              <SummaryCard icon="check-circle" label="Modal Akhir" value={data.musim === null ? '—' : rupiah(keuangan.modalAkhir)} detail="Total modal − total biaya" tone="bg-[#e9f8f0] text-success" />
-            </div>
           </section>
 
           <section className="mt-8 grid gap-6 xl:grid-cols-[1.35fr_1fr]">
