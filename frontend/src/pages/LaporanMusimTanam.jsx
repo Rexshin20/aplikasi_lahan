@@ -70,13 +70,15 @@ function ReportTable({ columns, rows, footer, empty = 'Tidak ada data.' }) {
 }
 
 const yellowSectionTitles = new Set([
-  'Modal',
-  'Biaya Admin, Ujroh & Pelunasan',
+  'Pembiayaan',
+  'Hasil Panen',
+  'Biaya Admin',
+  'Ujroh',
+  'Pelunasan',
   'Biaya Pekerja',
   'Biaya Saprotan',
   'Biaya Operasional',
   'Bisaroh & Zakat',
-  'Biaya Sewa Lahan',
 ])
 
 function Section({ title, children, className = '' }) {
@@ -186,30 +188,25 @@ export default function LaporanMusimTanam() {
     item.pekerja,
     item.sisaUangDitabungan,
     item.biayaAdmin,
-    item.ujrohPelunasan,
-    item.biayaSewaLahan,
+    item.ujroh,
+    item.pelunasan,
     item.modals,
     item.hasilPanen,
-    item.paron,
   ].some((rows) => rows?.length > 0)
 
   const ringkasan = [
-    { label: 'Modal tersedia', value: r.modalTersedia },
-    { label: 'Admin', value: r.totalAdmin },
-    { label: 'Sisa uang ditabungan', value: r.sisaUangDitabungan },
-    { label: 'Total Modal', value: r.totalModal, kelas: 'total' },
-    { label: 'Biaya Sewa Lahan', value: r.totalSewa, kelas: 'total' },
-    { label: 'Total biaya pekerja', value: r.totalPekerja },
-    { label: 'Total biaya saprotan', value: r.totalSaprotan },
-    { label: 'Total biaya operasional', value: r.totalOperasional },
-    { label: 'Total Biaya Pra Panen', value: r.totalPraPanen, kelas: 'total' },
+    { label: 'Pembiayaan', value: r.totalPembiayaan },
     { label: 'Hasil Panen', value: r.totalHasilPanen },
-    { label: 'Paron', value: r.totalParon },
-    { label: 'Total Penghasilan', value: r.totalPenghasilan, kelas: 'total' },
-    { label: 'Ujroh & Pelunasan', value: r.totalUjroh },
+    { label: 'Total Modal', value: r.totalModal, kelas: 'total' },
+    { label: 'Biaya Admin', value: r.totalAdmin },
+    { label: 'Ujroh', value: r.totalUjroh },
+    { label: 'Pelunasan', value: r.totalPelunasan },
+    { label: 'Biaya Pekerja', value: r.totalPekerja },
+    { label: 'Biaya Saprotan', value: r.totalSaprotan },
+    { label: 'Biaya Operasional', value: r.totalOperasional },
     { label: 'Bisaroh & Zakat', value: r.totalBisaroh },
-    { label: 'Total Pengeluaran Pasca Panen', value: r.totalPascaPanen, kelas: 'total' },
-    { label: 'Modal untuk MT II', value: r.modalMT2, kelas: 'final' },
+    { label: 'Total Biaya', value: r.totalBiaya, kelas: 'total' },
+    { label: 'Modal Akhir', value: r.modalAkhir, kelas: 'final' },
   ]
 
   return (
@@ -314,20 +311,26 @@ export default function LaporanMusimTanam() {
         {adaRincian && (
           <div className="laporan-detail">
             {item.modals?.length > 0 && (
-              <Section title="Modal">
+              <Section title="Pembiayaan">
                 <RincianTable rows={item.modals} label="Rincian" />
               </Section>
             )}
 
-            {(item.biayaAdmin?.length > 0 || item.ujrohPelunasan?.length > 0) && (
-              <Section title="Biaya Admin, Ujroh & Pelunasan">
-                <RincianTable
-                  rows={[...(item.biayaAdmin || []), ...(item.ujrohPelunasan || [])]}
-                  label="Rincian"
-                />
-                <p className="mt-2 text-right text-[10.5px] font-bold">
-                  Total Biaya Admin, Ujroh &amp; Pelunasan: {rupiahLaporan(r.totalAdmin + r.totalUjroh)}
-                </p>
+            {item.biayaAdmin?.length > 0 && (
+              <Section title="Biaya Admin">
+                <RincianTable rows={item.biayaAdmin} label="Rincian" />
+              </Section>
+            )}
+
+            {item.ujroh?.length > 0 && (
+              <Section title="Ujroh">
+                <RincianTable rows={item.ujroh} label="Rincian" />
+              </Section>
+            )}
+
+            {item.pelunasan?.length > 0 && (
+              <Section title="Pelunasan">
+                <RincianTable rows={item.pelunasan} label="Rincian" />
               </Section>
             )}
 
@@ -409,26 +412,9 @@ export default function LaporanMusimTanam() {
               )}
             </Section>
 
-            {item.biayaSewaLahan?.length > 0 && (
-              <Section title="Biaya Sewa Lahan">
-                <RincianTable rows={item.biayaSewaLahan} label="Rincian" />
-              </Section>
-            )}
-
-            {(item.hasilPanen?.length > 0 || item.paron?.length > 0) && (
-              <Section title="Hasil Panen & Paron">
-                {item.hasilPanen?.length > 0 && (
-                  <>
-                    <h3 className="laporan-section-subtitle">Hasil Panen</h3>
-                    <RincianTable rows={item.hasilPanen} label="Rincian" />
-                  </>
-                )}
-                {item.paron?.length > 0 && (
-                  <>
-                    <h3 className="laporan-section-subtitle">Paron</h3>
-                    <RincianTable rows={item.paron} label="Rincian" />
-                  </>
-                )}
+            {item.hasilPanen?.length > 0 && (
+              <Section title="Hasil Panen">
+                <RincianTable rows={item.hasilPanen} label="Rincian" />
               </Section>
             )}
           </div>

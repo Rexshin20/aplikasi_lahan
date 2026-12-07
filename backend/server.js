@@ -45,15 +45,12 @@ let demoMusimTanam = [
     biayaAdmin: [
       { id: 6, tanggal: '2026-01-04', rincian: 'Administrasi lahan', nominal: 25000 },
     ],
-    biayaSewaLahan: [
-      { id: 3, tanggal: '2026-01-03', rincian: 'Sewa lahan', nominal: 50000 },
-    ],
-    ujrohPelunasan: [
+    ujroh: [
       { id: 4, tanggal: '2026-01-06', rincian: 'Jasa penggarap', nominal: 150000 },
     ],
+    pelunasan: [],
     biayaOperasional: [],
     hasilPanen: [],
-    paron: [],
     bisarohZakat: [],
     biayaSaprotan: [
       {
@@ -72,11 +69,10 @@ let demoMusimTanam = [
       { id: 5, tanggal: '2026-05-15', rincian: 'Pencairan kantor pusat', nominal: 320000 },
     ],
     biayaAdmin: [],
-    biayaSewaLahan: [],
+    ujroh: [],
+    pelunasan: [],
     biayaOperasional: [],
     hasilPanen: [],
-    paron: [],
-    ujrohPelunasan: [],
     bisarohZakat: [],
     biayaSaprotan: [],
     pekerja: [],
@@ -85,11 +81,10 @@ let demoMusimTanam = [
     id: 3, lahanId: 3, tanggalMulai: '2026-01-20', tanggalPanen: '2026-05-15', periode: '1/2026',
     modals: [],
     biayaAdmin: [],
-    biayaSewaLahan: [],
+    ujroh: [],
+    pelunasan: [],
     biayaOperasional: [],
     hasilPanen: [],
-    paron: [],
-    ujrohPelunasan: [],
     bisarohZakat: [],
     biayaSaprotan: [],
     pekerja: [],
@@ -218,17 +213,16 @@ function musimTanamFromBody(body = {}) {
   const sisaUangDitabungan = rincianListFromBody(
     body.sisaUangDitabungan ?? body.sisa_uang_ditabungan,
   )
-  const biayaSewaLahan = rincianListFromBody(body.biayaSewaLahan ?? body.biaya_sewa_lahan)
   const pekerja = pekerjaListFromBody(body.pekerja)
   const biayaSaprotan = saprotanListFromBody(body.biayaSaprotan)
   const biayaOperasional = rincianListFromBody(body.biayaOperasional ?? body.biaya_operasional)
   const hasilPanen = rincianListFromBody(body.hasilPanen ?? body.hasil_panen)
-  const paron = rincianListFromBody(body.paron)
-  const ujrohPelunasan = rincianListFromBody(body.ujrohPelunasan ?? body.ujroh)
+  const ujroh = rincianListFromBody(body.ujroh ?? body.ujrohPelunasan)
+  const pelunasan = rincianListFromBody(body.pelunasan)
   const bisarohZakat = rincianListFromBody(body.bisarohZakat ?? body.bisaroh_zakat)
   const groups = [
-    modals, biayaAdmin, sisaUangDitabungan, biayaSewaLahan, pekerja, biayaSaprotan,
-    biayaOperasional, hasilPanen, paron, ujrohPelunasan, bisarohZakat,
+    modals, biayaAdmin, sisaUangDitabungan, pekerja, biayaSaprotan,
+    biayaOperasional, hasilPanen, ujroh, pelunasan, bisarohZakat,
   ]
   if (groups.some((group) => group === null)) return null
 
@@ -236,8 +230,8 @@ function musimTanamFromBody(body = {}) {
 
   return {
     lahanId, tanggalMulai, tanggalPanen, periode,
-    modals, biayaAdmin, sisaUangDitabungan, biayaSewaLahan, pekerja, biayaSaprotan,
-    biayaOperasional, hasilPanen, paron, ujrohPelunasan, bisarohZakat,
+    modals, biayaAdmin, sisaUangDitabungan, pekerja, biayaSaprotan,
+    biayaOperasional, hasilPanen, ujroh, pelunasan, bisarohZakat,
   }
 }
 
@@ -246,20 +240,19 @@ function demoMusimWithNama(row) {
 }
 
 const emptyDetails = () => ({
-  modals: [], biayaAdmin: [], sisaUangDitabungan: [], biayaSewaLahan: [], pekerja: [],
-  biayaSaprotan: [], biayaOperasional: [], hasilPanen: [], paron: [],
-  ujrohPelunasan: [], bisarohZakat: [],
+  modals: [], biayaAdmin: [], sisaUangDitabungan: [], pekerja: [],
+  biayaSaprotan: [], biayaOperasional: [], hasilPanen: [],
+  ujroh: [], pelunasan: [], bisarohZakat: [],
 })
 
 const jenisRincian = [
   ['modal', 'modals'],
   ['biaya_admin', 'biayaAdmin'],
   ['sisa_uang_ditabungan', 'sisaUangDitabungan'],
-  ['biaya_sewa_lahan', 'biayaSewaLahan'],
   ['biaya_operasional', 'biayaOperasional'],
   ['hasil_panen', 'hasilPanen'],
-  ['paron', 'paron'],
-  ['ujroh_pelunasan', 'ujrohPelunasan'],
+  ['ujroh', 'ujroh'],
+  ['pelunasan', 'pelunasan'],
   ['bisaroh_zakat', 'bisarohZakat'],
 ]
 
@@ -297,7 +290,7 @@ async function musimTanamWithDetails(rows) {
     const groups = grouped.get(row.musimTanamId) || emptyDetails()
     const key =
       jenisRincian.find(([jenis]) => jenis === row.jenis)?.[1] ??
-      (row.jenis === 'ujroh' ? 'ujrohPelunasan' : null)
+      (row.jenis === 'ujroh_pelunasan' ? 'ujroh' : null)
     if (key) {
       groups[key].push({
         id: row.id,

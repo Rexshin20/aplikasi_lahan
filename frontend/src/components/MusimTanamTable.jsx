@@ -21,6 +21,22 @@ function totalPekerja(item) {
   )
 }
 
+function totalModal(item) {
+  return totalGroup(item, 'modals') + totalGroup(item, 'hasilPanen')
+}
+
+function totalBiaya(item) {
+  return (
+    totalGroup(item, 'biayaAdmin') +
+    totalGroup(item, 'ujroh') +
+    totalGroup(item, 'pelunasan') +
+    totalPekerja(item) +
+    totalSaprotan(item) +
+    totalGroup(item, 'biayaOperasional') +
+    totalGroup(item, 'bisarohZakat')
+  )
+}
+
 export default function MusimTanamTable({ items = [], loading, onEdit, onDelete }) {
   const [search, setSearch] = useState('')
 
@@ -32,12 +48,12 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
       item.tanggalPanen,
       ...[
         'modals',
+        'sisaUangDitabungan',
         'biayaAdmin',
-        'biayaSewaLahan',
+        'ujroh',
+        'pelunasan',
         'biayaOperasional',
         'hasilPanen',
-        'paron',
-        'ujrohPelunasan',
         'bisarohZakat',
       ].flatMap((key) => (item[key] || []).map((row) => row.rincian)),
       ...(item.biayaSaprotan || []).flatMap((row) => [row.namaObatAlat, row.keterangan, row.toko]),
@@ -68,35 +84,36 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[2050px] text-left text-[13px]">
+        <table className="w-full min-w-[2200px] text-left text-[13px]">
           <thead className="bg-[#f6f8fb] text-[12px] uppercase tracking-wide text-muted">
             <tr>
               <th className="px-6 py-3 font-medium">Identitas Usaha Tani</th>
               <th className="px-4 py-3 font-medium">Tanggal Mulai Tanam</th>
               <th className="px-4 py-3 font-medium">Tanggal Panen</th>
               <th className="px-4 py-3 font-medium">Periode/Tahun</th>
-              <th className="px-4 py-3 font-medium">Total Modal Tersedia</th>
+              <th className="px-4 py-3 font-medium">Total Modal</th>
+              <th className="px-4 py-3 font-medium">Sisa Uang di Tabungan</th>
+              <th className="px-4 py-3 font-medium">Total Hasil Panen</th>
               <th className="px-4 py-3 font-medium">Total Biaya Admin</th>
-              <th className="px-4 py-3 font-medium">Total Biaya Sewa Lahan</th>
+              <th className="px-4 py-3 font-medium">Total Ujroh</th>
+              <th className="px-4 py-3 font-medium">Total Pelunasan</th>
               <th className="px-4 py-3 font-medium">Total Biaya Pekerja</th>
               <th className="px-4 py-3 font-medium">Total Biaya Saprotan</th>
               <th className="px-4 py-3 font-medium">Total Biaya Operasional</th>
-              <th className="px-4 py-3 font-medium">Total Hasil Panen</th>
-              <th className="px-4 py-3 font-medium">Total Paron</th>
-              <th className="px-4 py-3 font-medium">Total Ujroh &amp; Pelunasan</th>
               <th className="px-4 py-3 font-medium">Total Bisaroh &amp; Zakat</th>
+              <th className="px-4 py-3 font-medium">Modal Akhir</th>
               <th className="sticky right-0 z-20 w-[148px] min-w-[148px] bg-[#f6f8fb] px-3 py-3 text-center font-medium shadow-[-8px_0_12px_-10px_rgba(16,24,40,0.35)]">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {loading && (
               <tr>
-                <td colSpan={15} className="px-6 py-10 text-center text-body">Memuat catatan musim tanam...</td>
+                <td colSpan={16} className="px-6 py-10 text-center text-body">Memuat catatan musim tanam...</td>
               </tr>
             )}
             {!loading && filtered.length === 0 && (
               <tr>
-                <td colSpan={15} className="px-6 py-10 text-center text-body">
+                <td colSpan={16} className="px-6 py-10 text-center text-body">
                   {items.length ? 'Tidak ada catatan yang cocok.' : 'Belum ada catatan musim tanam.'}
                 </td>
               </tr>
@@ -108,16 +125,17 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
                   <td className="whitespace-nowrap px-4 py-4 text-body">{tanggalPendek(item.tanggalMulai)}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{tanggalPendek(item.tanggalPanen)}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{item.periode || '-'}</td>
-                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'modals'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalModal(item))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'sisaUangDitabungan'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'hasilPanen'))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'biayaAdmin'))}</td>
-                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'biayaSewaLahan'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'ujroh'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'pelunasan'))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalPekerja(item))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalSaprotan(item))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'biayaOperasional'))}</td>
-                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'hasilPanen'))}</td>
-                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'paron'))}</td>
-                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'ujrohPelunasan'))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'bisarohZakat'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 font-medium text-ink">{rupiah(totalModal(item) - totalBiaya(item))}</td>
                   <td className="sticky right-0 z-10 w-[148px] min-w-[148px] bg-white px-3 py-4 shadow-[-8px_0_12px_-10px_rgba(16,24,40,0.35)]">
                     <div className="flex items-center justify-center gap-0">
                     <Link

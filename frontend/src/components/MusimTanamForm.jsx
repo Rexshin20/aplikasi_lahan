@@ -20,6 +20,10 @@ function angka(value) {
   return Number(String(value ?? '').replace(/[^\d.-]/g, '')) || 0
 }
 
+function totalRows(rows = []) {
+  return rows.reduce((sum, row) => sum + angka(row.nominal), 0)
+}
+
 function rowsFromApi(list = []) {
   return list.map((row) => ({
     ...row,
@@ -130,13 +134,12 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
   const [modals, setModals] = useState([])
   const [biayaAdmin, setBiayaAdmin] = useState([])
   const [sisaUangDitabungan, setSisaUangDitabungan] = useState('')
-  const [biayaSewaLahan, setBiayaSewaLahan] = useState('')
   const [pekerja, setPekerja] = useState([])
   const [biayaSaprotan, setBiayaSaprotan] = useState([])
   const [biayaOperasional, setBiayaOperasional] = useState([])
   const [hasilPanen, setHasilPanen] = useState('')
-  const [paron, setParon] = useState('')
-  const [ujrohPelunasan, setUjrohPelunasan] = useState([])
+  const [ujroh, setUjroh] = useState([])
+  const [pelunasan, setPelunasan] = useState([])
   const [bisarohZakat, setBisarohZakat] = useState([])
   const [error, setError] = useState('')
 
@@ -156,13 +159,12 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
     setSisaUangDitabungan(
       initial ? String(initial.sisaUangDitabungan?.[0]?.nominal ?? '') : '',
     )
-    setBiayaSewaLahan(initial ? String(initial.biayaSewaLahan?.[0]?.nominal ?? '') : '')
     setPekerja(initial ? rowsFromApi(initial.pekerja) : [])
     setBiayaSaprotan(initial ? saprotanRowsFromApi(initial.biayaSaprotan) : [])
     setBiayaOperasional(initial ? rowsFromApi(initial.biayaOperasional) : [])
     setHasilPanen(initial ? String(initial.hasilPanen?.[0]?.nominal ?? '') : '')
-    setParon(initial ? String(initial.paron?.[0]?.nominal ?? '') : '')
-    setUjrohPelunasan(initial ? rowsFromApi(initial.ujrohPelunasan ?? initial.ujroh) : [])
+    setUjroh(initial ? rowsFromApi(initial.ujroh ?? initial.ujrohPelunasan) : [])
+    setPelunasan(initial ? rowsFromApi(initial.pelunasan) : [])
     setBisarohZakat(initial ? rowsFromApi(initial.bisarohZakat) : [])
   }, [initial])
 
@@ -186,22 +188,22 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
       modals: validatedRows(modals),
       biayaAdmin: validatedRows(biayaAdmin),
       sisaUangDitabungan: nominalRows(sisaUangDitabungan, 'Sisa Uang di Tabungan'),
-      biayaSewaLahan: nominalRows(biayaSewaLahan, 'Biaya Sewa Lahan'),
       pekerja: validatedPekerja(pekerja),
       biayaSaprotan: validatedSaprotan(biayaSaprotan),
       biayaOperasional: validatedRows(biayaOperasional),
       hasilPanen: nominalRows(hasilPanen, 'Hasil Panen'),
-      paron: nominalRows(paron, 'Paron'),
-      ujrohPelunasan: validatedRows(ujrohPelunasan),
+      ujroh: validatedRows(ujroh),
+      pelunasan: validatedRows(pelunasan),
       bisarohZakat: validatedRows(bisarohZakat),
     }
     const groupLabels = {
-      modals: 'Modal Tersedia',
+      modals: 'Pembiayaan',
       biayaAdmin: 'Biaya Admin',
       pekerja: 'Biaya Pekerja',
       biayaSaprotan: 'Biaya Saprotan',
       biayaOperasional: 'Biaya Operasional',
-      ujrohPelunasan: 'Ujroh & Pelunasan',
+      ujroh: 'Ujroh',
+      pelunasan: 'Pelunasan',
       bisarohZakat: 'Bisaroh & Zakat',
     }
     const incompleteGroups = Object.entries(groups)
@@ -222,23 +224,24 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
     })
   }
 
-  const totalSemua =
-    [modals, biayaAdmin, biayaOperasional, ujrohPelunasan, bisarohZakat].reduce(
-      (sum, rows) => sum + rows.reduce((subtotal, row) => subtotal + angka(row.nominal), 0),
+  const totalModal = totalRows(modals) + angka(hasilPanen)
+
+  const totalBiaya =
+    totalRows(biayaAdmin) +
+    totalRows(ujroh) +
+    totalRows(pelunasan) +
+    pekerja.reduce(
+      (sum, row) => sum + angka(row.jumlahTenagaKerja) * angka(row.upahPekerja),
       0,
     ) +
-    angka(sisaUangDitabungan) +
-    angka(biayaSewaLahan) +
-    angka(hasilPanen) +
-    angka(paron) +
     biayaSaprotan.reduce(
       (sum, row) => sum + angka(row.jumlah) * angka(row.harga),
       0,
     ) +
-    pekerja.reduce(
-      (sum, row) => sum + angka(row.jumlahTenagaKerja) * angka(row.upahPekerja),
-      0,
-    )
+    totalRows(biayaOperasional) +
+    totalRows(bisarohZakat)
+
+  const modalAkhir = totalModal - totalBiaya
 
   return (
     <form onSubmit={submit} className="card-shadow mb-[30px] rounded-lg bg-white p-6">
@@ -306,26 +309,20 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
         </Field>
       </div>
 
-      <RincianBiayaForm
-        label="Modal Tersedia"
-        description="Catat pencairan kantor pusat untuk musim tanam ini. Bisa lebih dari satu baris."
-        totalLabel="Total modal tersedia"
-        rows={modals}
-        onChange={setModals}
-        addLabel="Tambah Modal Tersedia"
-        emptyText="Belum ada modal tersedia. Klik Tambah Modal Tersedia untuk mencatat pencairan dari kantor pusat."
-        placeholder="Contoh: Pencairan kantor pusat"
-      />
+      <section className="mt-7 border-t border-line pt-6">
+        <h5 className="text-[16px] font-medium text-ink">Modal</h5>
+        <p className="mt-1 text-[13px] text-body">Catat pembiayaan dan hasil panen. Total modal dihitung dari pembiayaan + hasil panen.</p>
+      </section>
 
       <RincianBiayaForm
-        label="Biaya Admin"
-        description="Catat biaya administrasi untuk musim tanam ini. Bisa lebih dari satu baris."
-        totalLabel="Total biaya admin"
-        rows={biayaAdmin}
-        onChange={setBiayaAdmin}
-        addLabel="Tambah Biaya Admin"
-        emptyText="Belum ada biaya admin. Klik Tambah Biaya Admin untuk mengisinya."
-        placeholder="Contoh: Administrasi lahan"
+        label="Pembiayaan"
+        description="Catat pembiayaan modal. Bisa lebih dari satu baris, misalnya modal kantor sendiri atau kantor pusat."
+        totalLabel="Total pembiayaan"
+        rows={modals}
+        onChange={setModals}
+        addLabel="Tambah Pembiayaan"
+        emptyText="Belum ada pembiayaan. Klik Tambah Pembiayaan untuk mencatat modal kantor sendiri, kantor pusat, atau sumber lain."
+        placeholder="Contoh: Kantor pusat"
       />
 
       <NominalForm
@@ -338,12 +335,55 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
       />
 
       <NominalForm
-        label="Biaya Sewa Lahan"
-        description="Catat nominal biaya sewa lahan untuk musim tanam ini."
-        totalLabel="Total biaya sewa lahan"
-        value={biayaSewaLahan}
-        onChange={setBiayaSewaLahan}
+        label="Hasil Panen"
+        description="Catat nominal hasil panen untuk musim tanam ini."
+        totalLabel="Total hasil panen"
+        value={hasilPanen}
+        onChange={setHasilPanen}
         placeholder="Contoh: Rp 5.000"
+      />
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-[#fcfdff] px-4 py-3">
+        <span className="text-[13px] font-medium text-ink">Total Modal (Pembiayaan + Hasil Panen)</span>
+        <span className="text-[13px] font-medium text-ink">{rupiah(totalModal)}</span>
+      </div>
+
+      <section className="mt-7 border-t border-line pt-6">
+        <h5 className="text-[16px] font-medium text-ink">Biaya</h5>
+        <p className="mt-1 text-[13px] text-body">Catat biaya yang keluar selama musim tanam ini.</p>
+      </section>
+
+      <RincianBiayaForm
+        label="Biaya Admin"
+        description="Catat biaya administrasi untuk musim tanam ini. Bisa lebih dari satu baris."
+        totalLabel="Total biaya admin"
+        rows={biayaAdmin}
+        onChange={setBiayaAdmin}
+        addLabel="Tambah Biaya Admin"
+        emptyText="Belum ada biaya admin. Klik Tambah Biaya Admin untuk mengisinya."
+        placeholder="Contoh: Administrasi lahan"
+      />
+
+      <RincianBiayaForm
+        label="Ujroh"
+        description="Catat ujroh untuk musim tanam ini. Bisa lebih dari satu baris."
+        totalLabel="Total ujroh"
+        rows={ujroh}
+        onChange={setUjroh}
+        addLabel="Tambah Ujroh"
+        emptyText="Belum ada ujroh. Klik Tambah Ujroh untuk mengisinya."
+        placeholder="Contoh: Jasa penggarap"
+      />
+
+      <RincianBiayaForm
+        label="Pelunasan"
+        description="Catat pelunasan untuk musim tanam ini. Bisa lebih dari satu baris."
+        totalLabel="Total pelunasan"
+        rows={pelunasan}
+        onChange={setPelunasan}
+        addLabel="Tambah Pelunasan"
+        emptyText="Belum ada pelunasan. Klik Tambah Pelunasan untuk mengisinya."
+        placeholder="Contoh: Pelunasan pembiayaan"
       />
 
       <RincianPekerjaForm rows={pekerja} onChange={setPekerja} />
@@ -361,35 +401,6 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
         placeholder="Contoh: Bahan bakar dan transportasi"
       />
 
-      <NominalForm
-        label="Hasil Panen"
-        description="Catat nominal hasil panen untuk musim tanam ini."
-        totalLabel="Total hasil panen"
-        value={hasilPanen}
-        onChange={setHasilPanen}
-        placeholder="Contoh: Rp 5.000"
-      />
-
-      <NominalForm
-        label="Paron"
-        description="Catat nominal paron untuk musim tanam ini."
-        totalLabel="Total paron"
-        value={paron}
-        onChange={setParon}
-        placeholder="Contoh: Rp 5.000"
-      />
-
-      <RincianBiayaForm
-        label="Ujroh & Pelunasan"
-        description="Catat ujroh dan pelunasan untuk musim tanam ini. Bisa lebih dari satu baris."
-        totalLabel="Total ujroh & pelunasan"
-        rows={ujrohPelunasan}
-        onChange={setUjrohPelunasan}
-        addLabel="Tambah Ujroh & Pelunasan"
-        emptyText="Belum ada ujroh dan pelunasan. Klik Tambah Ujroh & Pelunasan untuk mengisinya."
-        placeholder="Contoh: Jasa penggarap"
-      />
-
       <RincianBiayaForm
         label="Bisaroh & Zakat"
         description="Catat bisaroh dan zakat untuk musim tanam ini. Bisa lebih dari satu baris."
@@ -401,8 +412,22 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
         placeholder="Contoh: Bisaroh panen"
       />
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-        <p className="text-[13px] font-medium text-ink">Total seluruh rincian: {rupiah(totalSemua)}</p>
+      <div className="mt-6 rounded-md border border-line bg-[#f6f8fb] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[13px] text-body">Total Modal (Pembiayaan + Hasil Panen)</span>
+          <span className="text-[13px] font-medium text-ink">{rupiah(totalModal)}</span>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+          <span className="text-[13px] text-body">Total Biaya</span>
+          <span className="text-[13px] font-medium text-ink">{rupiah(totalBiaya)}</span>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+          <span className="text-[13px] font-medium text-ink">Modal Akhir (Total Modal - Total Biaya)</span>
+          <span className="text-[13px] font-semibold text-ink">{rupiah(modalAkhir)}</span>
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-line pt-5">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="submit"

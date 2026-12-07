@@ -32,46 +32,43 @@ export function jumlahSaprotan(rows = []) {
 }
 
 /**
- * Ringkasan mengikuti susunan laporan tertulis:
- * Total Modal = Modal tersedia - Admin - Sisa uang di tabungan
- * Modal untuk MT II = Total Modal - Sewa - Pra panen + Penghasilan - Pasca panen
+ * Total Modal = Pembiayaan + Hasil Panen
+ * Modal Akhir = Total Modal - Total Biaya
  */
 export function hitungRingkasan(item = {}) {
-  const modalTersedia = jumlahNominal(item.modals)
+  const totalPembiayaan = jumlahNominal(item.modals)
+  const totalHasilPanen = jumlahNominal(item.hasilPanen)
+  const totalModal = totalPembiayaan + totalHasilPanen
   const totalAdmin = jumlahNominal(item.biayaAdmin)
-  const sisaUangDitabungan = jumlahNominal(item.sisaUangDitabungan)
-  const totalModal = modalTersedia - totalAdmin - sisaUangDitabungan
-  const totalSewa = jumlahNominal(item.biayaSewaLahan)
+  const totalUjroh = jumlahNominal(item.ujroh)
+  const totalPelunasan = jumlahNominal(item.pelunasan)
   const totalPekerja = jumlahPekerja(item.pekerja)
   const totalSaprotan = jumlahSaprotan(item.biayaSaprotan)
   const totalOperasional = jumlahNominal(item.biayaOperasional)
-  const totalPraPanen = totalPekerja + totalSaprotan + totalOperasional
-  const totalHasilPanen = jumlahNominal(item.hasilPanen)
-  const totalParon = jumlahNominal(item.paron)
-  const totalPenghasilan = totalHasilPanen + totalParon
-  const totalUjroh = jumlahNominal(item.ujrohPelunasan)
   const totalBisaroh = jumlahNominal(item.bisarohZakat)
-  const totalPascaPanen = totalUjroh + totalBisaroh
-  const modalMT2 =
-    totalModal - totalSewa - totalPraPanen + totalPenghasilan - totalPascaPanen
+  const totalBiaya =
+    totalAdmin +
+    totalUjroh +
+    totalPelunasan +
+    totalPekerja +
+    totalSaprotan +
+    totalOperasional +
+    totalBisaroh
+  const modalAkhir = totalModal - totalBiaya
 
   return {
-    modalTersedia,
-    totalAdmin,
-    sisaUangDitabungan,
+    totalPembiayaan,
+    totalHasilPanen,
     totalModal,
-    totalSewa,
+    totalAdmin,
+    totalUjroh,
+    totalPelunasan,
     totalPekerja,
     totalSaprotan,
     totalOperasional,
-    totalPraPanen,
-    totalHasilPanen,
-    totalParon,
-    totalPenghasilan,
-    totalUjroh,
     totalBisaroh,
-    totalPascaPanen,
-    modalMT2,
+    totalBiaya,
+    modalAkhir,
   }
 }
 
