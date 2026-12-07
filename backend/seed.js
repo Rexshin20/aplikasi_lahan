@@ -27,7 +27,7 @@ export async function seed({ log = true } = {}) {
   await query(
     `INSERT INTO users (username, password, name) VALUES (?, ?, ?)
      ON DUPLICATE KEY UPDATE password = VALUES(password), name = VALUES(name)`,
-    ['admin', password, 'Jason Doe'],
+    ['admin', password, 'Admin Koperasi'],
   )
 
   for (const [stat_key, value, change_value] of stats) {

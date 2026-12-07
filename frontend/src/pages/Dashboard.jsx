@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api.js'
+import { hitungRingkasan } from '../lib/laporan.js'
+import { rupiah, tanggalPendek } from '../lib/format.js'
 import Icon from '../components/Icon.jsx'
 import Sidebar from '../components/Sidebar.jsx'
 import Topbar from '../components/Topbar.jsx'
@@ -39,7 +41,7 @@ function QuickLink({ to, icon, title, description }) {
 
 export default function Dashboard() {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [counts, setCounts] = useState({ lahan: null, musim: null, obat: null })
+  const [data, setData] = useState({ lahan: null, musim: null, obat: null })
   const user = JSON.parse(localStorage.getItem('lahan_user') || '{}')
   const nama = user.nama || user.name || user.username || 'Pengguna'
   const jam = new Date().getHours()
@@ -47,15 +49,37 @@ export default function Dashboard() {
 
   useEffect(() => {
     Promise.allSettled([api.lahan(), api.musimTanam(), api.obat()]).then(([lahan, musim, obat]) => {
-      setCounts({
-        lahan: lahan.status === 'fulfilled' ? lahan.value.length : 0,
-        musim: musim.status === 'fulfilled' ? musim.value.length : 0,
-        obat: obat.status === 'fulfilled' ? obat.value.length : 0,
+      setData({
+        lahan: lahan.status === 'fulfilled' ? lahan.value : [],
+        musim: musim.status === 'fulfilled' ? musim.value : [],
+        obat: obat.status === 'fulfilled' ? obat.value : [],
       })
     })
   }, [])
 
+  const counts = {
+    lahan: data.lahan === null ? null : data.lahan.length,
+    musim: data.musim === null ? null : data.musim.length,
+    obat: data.obat === null ? null : data.obat.length,
+  }
   const angka = (value) => value === null ? '—' : value.toLocaleString('id-ID')
+  const keuangan = (data.musim || []).reduce(
+    (total, item) => {
+      const r = hitungRingkasan(item)
+      return {
+        modal: total.modal + r.totalModal,
+        biaya: total.biaya + r.totalBiaya,
+        labaRugi: total.labaRugi + r.labaRugi,
+        modalAkhir: total.modalAkhir + r.modalAkhir,
+      }
+    },
+    { modal: 0, biaya: 0, labaRugi: 0, modalAkhir: 0 },
+  )
+  const catatanTerbaru = [...(data.musim || [])].sort((a, b) => b.id - a.id).slice(0, 4)
+  const labelMusim = (periode) => {
+    const [musim, tahun] = String(periode || '').split('/')
+    return musim ? `Musim ${musim} · ${tahun || '-'}` : '-'
+  }
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -78,6 +102,24 @@ export default function Dashboard() {
             <SummaryCard icon="map" label="Total Lahan" value={angka(counts.lahan)} detail="Lahan terdaftar" tone="bg-[#e9f8f0] text-success" />
             <SummaryCard icon="calendar" label="Catatan Musim Tanam" value={angka(counts.musim)} detail="Seluruh periode tercatat" tone="bg-[#e9f5ed] text-brand" />
             <SummaryCard icon="package" label="Obat & Saprotan" value={angka(counts.obat)} detail="Jenis persediaan terdata" tone="bg-[#fff4e5] text-warning" />
+          </section>
+
+          <section className="mt-8" aria-label="Ringkasan keuangan">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-semibold text-ink">Ringkasan Keuangan</h2>
+                <p className="mt-1 text-sm text-body">Total dari {angka(counts.musim)} catatan musim tanam.</p>
+              </div>
+              <Link to="/aplikasi/musim-tanam" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+                Lihat semua catatan <Icon name="arrow-right" size={15} />
+              </Link>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <SummaryCard icon="dollar-sign" label="Total Modal" value={data.musim === null ? '—' : rupiah(keuangan.modal)} detail="Pembiayaan + hasil panen" tone="bg-[#e9f5ed] text-brand" />
+              <SummaryCard icon="shopping-cart" label="Total Biaya" value={data.musim === null ? '—' : rupiah(keuangan.biaya)} detail="Seluruh biaya tercatat" tone="bg-[#fff4e5] text-warning" />
+              <SummaryCard icon={keuangan.labaRugi < 0 ? 'trending-down' : 'trending-up'} label="Laba/Rugi" value={data.musim === null ? '—' : rupiah(keuangan.labaRugi)} detail={keuangan.labaRugi > 0 ? 'Total laba' : keuangan.labaRugi < 0 ? 'Total rugi' : 'Impas'} tone={keuangan.labaRugi < 0 ? 'bg-[#ffe8ed] text-danger' : 'bg-[#e9f8f0] text-success'} />
+              <SummaryCard icon="check-circle" label="Modal Akhir" value={data.musim === null ? '—' : rupiah(keuangan.modalAkhir)} detail="Total modal − total biaya" tone="bg-[#e9f8f0] text-success" />
+            </div>
           </section>
 
           <section className="mt-8 grid gap-6 xl:grid-cols-[1.35fr_1fr]">
@@ -106,6 +148,44 @@ export default function Dashboard() {
               <div className="pointer-events-none absolute -bottom-20 -right-12 h-64 w-64 rounded-full border-[32px] border-white/5" />
               <div className="pointer-events-none absolute -bottom-14 -right-5 h-44 w-44 rounded-full border border-white/10" />
             </div>
+          </section>
+          <section className="mt-6 rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6" aria-label="Catatan musim tanam terbaru">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-semibold text-ink">Catatan Terbaru</h2>
+                <p className="mt-1 text-sm text-body">Catatan musim tanam terakhir yang masuk.</p>
+              </div>
+              <Link to="/aplikasi/musim-tanam" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+                Lihat semua <Icon name="arrow-right" size={15} />
+              </Link>
+            </div>
+            {data.musim === null ? (
+              <p className="py-6 text-center text-sm text-muted">Memuat catatan…</p>
+            ) : catatanTerbaru.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted">Belum ada catatan musim tanam.</p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {catatanTerbaru.map((item) => {
+                  const r = hitungRingkasan(item)
+                  return (
+                    <li key={item.id}>
+                      <Link to={`/aplikasi/musim-tanam/${item.id}/laporan`} className="group flex flex-wrap items-center gap-3 py-3 transition-colors hover:bg-[#f9fbfd]">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium text-ink">{item.namaLahan}</span>
+                          <span className="mt-0.5 block text-xs text-muted">
+                            {item.komoditas ? `${item.komoditas} · ` : ''}{labelMusim(item.periode)} · {tanggalPendek(item.tanggalMulai)} – {tanggalPendek(item.tanggalPanen)}
+                          </span>
+                        </span>
+                        <span className={`text-sm font-semibold ${r.modalAkhir < 0 ? 'text-danger' : 'text-success'}`}>
+                          {rupiah(r.modalAkhir)}
+                        </span>
+                        <Icon name="arrow-up-right" size={16} className="text-muted transition group-hover:text-brand" />
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
           </section>
           <footer className="mt-10 border-t border-line pt-5 text-center text-xs text-muted">Aplikasi Lahan · Pengelolaan budidaya dalam satu tempat</footer>
         </main>

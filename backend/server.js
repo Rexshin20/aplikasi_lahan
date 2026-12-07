@@ -477,7 +477,7 @@ app.post('/api/auth/login', async (req, res) => {
 
   if (!isDbConfigured) {
     if (username === 'admin' && password === 'admin123') {
-      const user = { id: 1, username: 'admin', name: 'Jason Doe' }
+      const user = { id: 1, username: 'admin', name: 'Admin Koperasi' }
       return res.json({ token: signToken(user), user })
     }
     return res.status(401).json({ message: 'Nama pengguna atau kata sandi salah.' })
