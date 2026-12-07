@@ -86,7 +86,7 @@ Frontend sudah memakai proxy Vite `/api → http://localhost:5000`. Untuk memaka
 
 ## 2b. Master Data Lahan dan Catat Musim Tanam
 
-Menu **Komponen → Lahan** memiliki dua anak: **View Lahan** (`/lahan/view`) dan **Input Lahan** (`/lahan/input`). Isinya hanya identitas lahan: **nama lahan, pengelola, lokasi lahan, pemilik lahan, luas lahan**.
+Menu **Komponen → Lahan** memiliki dua anak: **View Lahan** (`/lahan/view`) dan **Input Lahan** (`/lahan/input`). Isinya hanya identitas lahan: **nama lahan, pengelola, lokasi lahan, pemilik lahan, luas lahan**. Lahan yang masih memiliki catatan musim tanam tidak bisa dihapus; hapus dulu catatan musim tanamnya supaya data tidak ikut terhapus.
 
 Menu **Aplikasi → Catat Musim Tanam** (`/aplikasi/musim-tanam`) berisi tabel + form untuk mencatat kegiatan musim tanam. Bagian identitas usaha tani memakai dropdown yang diambil dari master data Lahan. Field utamanya: **identitas usaha tani, tanggal mulai tanam, tanggal panen, dan periode/tahun**, misalnya `1/2026`.
 

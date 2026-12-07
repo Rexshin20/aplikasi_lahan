@@ -23,8 +23,16 @@ export default function ViewLahan() {
   }, [])
 
   async function remove(item) {
-    if (!window.confirm(`Hapus lahan "${item.nama}"?`)) return
     try {
+      const catatan = await api.musimTanam()
+      const jumlah = catatan.filter((row) => row.lahanId === item.id).length
+      if (jumlah > 0) {
+        setError(
+          `Lahan "${item.nama}" masih memiliki ${jumlah} catatan musim tanam. Hapus catatan musim tanamnya terlebih dahulu.`,
+        )
+        return
+      }
+      if (!window.confirm(`Hapus lahan "${item.nama}"?`)) return
       await api.deleteLahan(item.id)
       setItems((state) => state.filter((row) => row.id !== item.id))
     } catch (err) {

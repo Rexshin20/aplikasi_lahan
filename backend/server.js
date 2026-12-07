@@ -662,12 +662,26 @@ app.delete('/api/lahan/:id', requireAuth, async (req, res) => {
   if (!isDbConfigured) {
     const index = demoLahan.findIndex((row) => row.id === id)
     if (index === -1) return res.status(404).json({ message: 'Data lahan tidak ditemukan.' })
+    const terkait = demoMusimTanam.filter((row) => row.lahanId === id).length
+    if (terkait > 0) {
+      return res.status(409).json({
+        message: `Lahan masih memiliki ${terkait} catatan musim tanam. Hapus catatan musim tanam terlebih dahulu.`,
+      })
+    }
     demoLahan.splice(index, 1)
-    demoMusimTanam = demoMusimTanam.filter((row) => row.lahanId !== id)
     return res.json({ ok: true })
   }
 
   try {
+    const [terkait] = await query(
+      'SELECT COUNT(*) AS jumlah FROM musim_tanam WHERE lahan_id = ?',
+      [id],
+    )
+    if (Number(terkait.jumlah) > 0) {
+      return res.status(409).json({
+        message: `Lahan masih memiliki ${terkait.jumlah} catatan musim tanam. Hapus catatan musim tanam terlebih dahulu.`,
+      })
+    }
     const result = await query('DELETE FROM lahan WHERE id = ?', [id])
     if (!result.affectedRows) return res.status(404).json({ message: 'Data lahan tidak ditemukan.' })
     res.json({ ok: true })
