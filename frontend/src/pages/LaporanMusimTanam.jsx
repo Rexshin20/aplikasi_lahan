@@ -100,10 +100,10 @@ const BAGIAN_BIAYA = BAGIAN_RINCIAN.map((bagian) => bagian.kunci).filter(
 )
 
 const PRESET_BAGIAN = [
-  { label: 'Hasil Akhir', kunci: BAGIAN_RINCIAN.map((bagian) => bagian.kunci) },
+  { label: 'Hasil Akhir', kunci: [] },
+  { label: 'Semua', kunci: BAGIAN_RINCIAN.map((bagian) => bagian.kunci) },
   { label: 'Modal saja', kunci: BAGIAN_MODAL },
   { label: 'Biaya saja', kunci: BAGIAN_BIAYA },
-  { label: 'Tanpa rincian', kunci: [] },
 ]
 
 function Section({ title, children, className = '' }) {
@@ -333,7 +333,7 @@ export default function LaporanMusimTanam() {
                 ))}
               </div>
               <p className="mt-3 border-t border-line pt-2 text-[12px] leading-5 text-muted">
-                Hasil Akhir = laporan lengkap. Tanpa rincian = Identitas + Ringkasan saja. Pilihan sebagian hanya menampilkan rincian bagiannya itu, tanpa kop/judul/identitas/ringkasan/tanda tangan.
+                Hasil Akhir = kop, judul, Identitas, dan Ringkasan saja. Semua = laporan lengkap. Pilihan sebagian hanya menampilkan rincian bagiannya itu, tanpa kop/judul/identitas/ringkasan/tanda tangan.
               </p>
             </div>
           </details>
@@ -418,7 +418,7 @@ export default function LaporanMusimTanam() {
           </section>
         )}
 
-        {!modeCuplikan && (
+        {bagianTerpilih.size === BAGIAN_RINCIAN.length && (
           <div className="laporan-signature">
             <p>Tuban, {tanggalPanjang(new Date())}</p>
             <p>{KOPERASI.nama}</p>
