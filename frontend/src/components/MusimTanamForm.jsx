@@ -309,7 +309,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex h-9 items-center gap-2 rounded-md border border-line px-3 text-[13px] text-body transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+          className="inline-flex h-9 items-center gap-2 rounded-md bg-brand px-3 text-[13px] text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
         >
           <Icon name="arrow-left" size={15} />
           Kembali

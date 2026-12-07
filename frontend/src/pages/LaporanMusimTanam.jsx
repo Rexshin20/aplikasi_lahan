@@ -264,7 +264,7 @@ export default function LaporanMusimTanam() {
         <div className="mx-auto flex max-w-[1100px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
           <Link
             to="/aplikasi/musim-tanam"
-            className="inline-flex h-11 items-center gap-2 rounded-[60px] border border-line bg-white px-4 text-[13px] text-body transition-colors hover:text-brand"
+            className="inline-flex h-11 items-center gap-2 rounded-[60px] bg-brand px-4 text-[13px] text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           >
             <Icon name="arrow-left" size={16} />
             Kembali
