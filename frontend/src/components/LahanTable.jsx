@@ -69,7 +69,7 @@ export default function LahanTable({ items = [], loading, onEdit, onDelete }) {
                         onClick={() => onEdit?.(item)}
                         title="Ubah"
                         aria-label={`Ubah ${item.nama}`}
-                        className="flex h-11 w-11 items-center justify-center rounded-md bg-[#fff3cf] text-[#8a5a00] transition-colors hover:bg-[#ffe6a8]"
+                        className="flex h-11 w-11 items-center justify-center rounded-md bg-yellow-400 text-black transition-colors hover:bg-yellow-500"
                       >
                         <Icon name="edit-2" size={16} />
                       </button>
@@ -78,7 +78,7 @@ export default function LahanTable({ items = [], loading, onEdit, onDelete }) {
                         onClick={() => onDelete?.(item)}
                         title="Hapus"
                         aria-label={`Hapus ${item.nama}`}
-                        className="flex h-11 w-11 items-center justify-center rounded-md bg-[#ffe8ed] text-[#b3123b] transition-colors hover:bg-[#ffd6e0]"
+                        className="flex h-11 w-11 items-center justify-center rounded-md bg-red-600 text-white transition-colors hover:bg-red-700"
                       >
                         <Icon name="trash-2" size={16} />
                       </button>
