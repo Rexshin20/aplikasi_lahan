@@ -333,7 +333,7 @@ export default function LaporanMusimTanam() {
                 ))}
               </div>
               <p className="mt-3 border-t border-line pt-2 text-[12px] leading-5 text-muted">
-                Semua = laporan lengkap. Tanpa rincian = Identitas + Ringkasan saja. Pilihan sebagian hanya menampilkan rincian bagiannya itu.
+                Semua = laporan lengkap. Tanpa rincian = Identitas + Ringkasan saja. Pilihan sebagian hanya menampilkan rincian bagiannya itu, tanpa kop/judul/identitas/ringkasan/tanda tangan.
               </p>
             </div>
           </details>
@@ -349,23 +349,27 @@ export default function LaporanMusimTanam() {
       </header>
 
       <div className="laporan-sheet">
-        <header className="laporan-kop">
-          <h1 className="laporan-kop-nama">{KOPERASI.nama}</h1>
-          <p className="laporan-kop-baris">{KOPERASI.ahu}</p>
-          <p className="laporan-kop-baris">
-            NIK : {KOPERASI.nik} - NIB : {KOPERASI.nib}
-          </p>
-          <p className="laporan-kop-baris">
-            Telepon : {KOPERASI.telepon}, e-mail : {KOPERASI.email}
-          </p>
-          <p className="laporan-kop-baris">{KOPERASI.alamat}</p>
-        </header>
+        {!modeCuplikan && (
+          <>
+            <header className="laporan-kop">
+              <h1 className="laporan-kop-nama">{KOPERASI.nama}</h1>
+              <p className="laporan-kop-baris">{KOPERASI.ahu}</p>
+              <p className="laporan-kop-baris">
+                NIK : {KOPERASI.nik} - NIB : {KOPERASI.nib}
+              </p>
+              <p className="laporan-kop-baris">
+                Telepon : {KOPERASI.telepon}, e-mail : {KOPERASI.email}
+              </p>
+              <p className="laporan-kop-baris">{KOPERASI.alamat}</p>
+            </header>
 
-        <div className="laporan-title">
-          Laporan Usaha Tani Padi – {judul}
-          <br />
-          Lahan {namaLahan}
-        </div>
+            <div className="laporan-title">
+              Laporan Usaha Tani Padi – {judul}
+              <br />
+              Lahan {namaLahan}
+            </div>
+          </>
+        )}
 
         {!modeCuplikan && (
           <section className="laporan-section laporan-section--first laporan-section--identitas">
@@ -537,16 +541,6 @@ export default function LaporanMusimTanam() {
                 <RincianTable rows={item.hasilPanen} label="Rincian" />
               </Section>
             )}
-          </div>
-        )}
-
-        {modeCuplikan && (
-          <div className="laporan-signature">
-            <p>Tuban, {tanggalPanjang(new Date())}</p>
-            <p>{KOPERASI.nama}</p>
-            <p>Direktur</p>
-            <div className="laporan-signature-space" />
-            <p className="laporan-signature-name">{KOPERASI.direktur}</p>
           </div>
         )}
 
