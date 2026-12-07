@@ -71,7 +71,6 @@ function ReportTable({ columns, rows, footer, empty = 'Tidak ada data.' }) {
 
 const yellowSectionTitles = new Set([
   'Pembiayaan',
-  'Hasil Panen',
   'Biaya Admin',
   'Ujroh & Pelunasan',
   'Biaya Pekerja',
@@ -89,7 +88,6 @@ const BAGIAN_RINCIAN = [
   { kunci: 'saprotan', label: 'Biaya Saprotan' },
   { kunci: 'operasional', label: 'Biaya Operasional' },
   { kunci: 'bisaroh', label: 'Bisaroh & Zakat' },
-  { kunci: 'hasilPanen', label: 'Hasil Panen' },
 ]
 
 const BAGIAN_BIAYA = [
@@ -516,11 +514,6 @@ export default function LaporanMusimTanam() {
               </Section>
             )}
 
-            {bagianTerpilih.has('hasilPanen') && item.hasilPanen?.length > 0 && (
-              <Section title="Hasil Panen">
-                <RincianTable rows={item.hasilPanen} label="Rincian" />
-              </Section>
-            )}
           </div>
         )}
 
