@@ -125,13 +125,37 @@ export function hariTanggal(value) {
 export function judulMusimTanam(periode) {
   const nomor = Number(String(periode || '').split('/')[0])
   const urutan = {
-    1: ['PERTAMA', 'I'],
-    2: ['KEDUA', 'II'],
-    3: ['KETIGA', 'III'],
-    4: ['KEEMPAT', 'IV'],
-    5: ['KELIMA', 'V'],
-    6: ['KEENAM', 'VI'],
+    1: 'PERTAMA',
+    2: 'KEDUA',
+    3: 'KETIGA',
+    4: 'KEEMPAT',
+    5: 'KELIMA',
+    6: 'KEENAM',
+    7: 'KETUJUH',
+    8: 'KEDELAPAN',
+    9: 'KESEMBILAN',
+    10: 'KESEPULUH',
+    11: 'KESEBELAS',
+    12: 'KE-DUA BELAS',
   }
-  const [kata, romawi] = urutan[nomor] || [`KE-${nomor || '-'}`, String(nomor || '-')]
-  return `MUSIM TANAM ${kata} (MT ${romawi})`
+  const tabelRomawi = [
+    [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'],
+    [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'],
+  ]
+
+  function romawi(angka) {
+    if (!Number.isInteger(angka) || angka < 1) return String(angka || '-')
+    let sisa = angka
+    let hasil = ''
+    for (const [nilai, simbol] of tabelRomawi) {
+      while (sisa >= nilai) {
+        hasil += simbol
+        sisa -= nilai
+      }
+    }
+    return hasil
+  }
+
+  const kata = urutan[nomor] || `KE-${nomor || '-'}`
+  return `MUSIM TANAM ${kata} (MT ${romawi(nomor)})`
 }

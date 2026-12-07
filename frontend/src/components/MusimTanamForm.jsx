@@ -13,7 +13,7 @@ const emptyForm = {
   periode: '',
 }
 
-const pilihanMusim = [1, 2, 3, 4, 5, 6]
+const pilihanMusim = Array.from({ length: 12 }, (_, index) => index + 1)
 
 const inputClass =
   'h-11 w-full rounded-md border border-line bg-white px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/25'
@@ -199,11 +199,12 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
   }
 
   function changeMusim(value) {
-    if (!value) {
+    const nomor = String(value ?? '').replace(/[^\d]/g, '')
+    if (!nomor || Number(nomor) < 1) {
       change('periode', '')
       return
     }
-    change('periode', `${value}/${tahun || tahunDefault}`)
+    change('periode', `${Number(nomor)}/${tahun || tahunDefault}`)
   }
 
   function changeTahun(value) {
@@ -334,17 +335,18 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
             Musim Tanam <span className="text-danger">*</span>
           </span>
           <div className="grid grid-cols-[1.3fr_1fr] gap-3">
-            <select
+            <input
               aria-label="Musim tanam"
+              type="number"
+              inputMode="numeric"
+              min="1"
+              step="1"
+              list="pilihan-musim"
               className={inputClass}
               value={musim}
               onChange={(event) => changeMusim(event.target.value)}
-            >
-              <option value="">-- Pilih musim --</option>
-              {pilihanMusim.map((nomor) => (
-                <option key={nomor} value={nomor}>Musim {nomor}</option>
-              ))}
-            </select>
+              placeholder="Musim ke-"
+            />
             <input
               aria-label="Tahun musim tanam"
               type="number"
@@ -357,6 +359,11 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
               placeholder="Tahun"
             />
           </div>
+          <datalist id="pilihan-musim">
+            {pilihanMusim.map((nomor) => (
+              <option key={nomor} value={nomor} label={`Musim ${nomor}`} />
+            ))}
+          </datalist>
           <span className="mt-2 block text-[12px] text-muted">
             {musim && tahun
               ? `Tersimpan sebagai periode ${musim}/${tahun}.`
