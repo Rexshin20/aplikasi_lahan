@@ -97,6 +97,7 @@ export default function MusimTanam() {
         <MusimTanamForm
           lahanOptions={lahanOptions}
           obatOptions={obatOptions}
+          items={items}
           initial={editing}
           onSubmit={submit}
           onCancel={closeForm}

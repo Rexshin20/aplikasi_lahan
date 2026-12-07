@@ -3,6 +3,12 @@ import { Link } from 'react-router-dom'
 import Icon from './Icon.jsx'
 import { rupiah, tanggalPendek } from '../lib/format.js'
 
+function labelMusim(periode) {
+  const [musim, tahun] = String(periode || '').split('/')
+  if (!musim) return '-'
+  return tahun ? `Musim ${musim} · ${tahun}` : `Musim ${musim}`
+}
+
 function totalGroup(item, key) {
   return (item[key] || []).reduce((sum, row) => sum + (Number(row.nominal) || 0), 0)
 }
@@ -45,6 +51,7 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
     [
       item.namaLahan,
       item.periode,
+      labelMusim(item.periode),
       item.tanggalMulai,
       item.tanggalPanen,
       ...[
@@ -79,7 +86,7 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Cari usaha tani atau periode..."
+            placeholder="Cari usaha tani atau musim..."
             className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-muted focus:ring-2 focus:ring-brand/25"
           />
         </label>
@@ -92,7 +99,7 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
               <th className="px-6 py-3 font-medium">Identitas Usaha Tani</th>
               <th className="px-4 py-3 font-medium">Tanggal Mulai Tanam</th>
               <th className="px-4 py-3 font-medium">Tanggal Panen</th>
-              <th className="px-4 py-3 font-medium">Periode/Tahun</th>
+              <th className="px-4 py-3 font-medium">Musim Tanam</th>
               <th className="px-4 py-3 font-medium">Total Modal</th>
               <th className="px-4 py-3 font-medium">Sisa Uang di Tabungan</th>
               <th className="px-4 py-3 font-medium">Total Hasil Panen</th>
@@ -127,7 +134,7 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
                   <td className="whitespace-nowrap px-6 py-4 font-medium text-ink">{item.namaLahan}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{tanggalPendek(item.tanggalMulai)}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{tanggalPendek(item.tanggalPanen)}</td>
-                  <td className="whitespace-nowrap px-4 py-4 text-body">{item.periode || '-'}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{labelMusim(item.periode)}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalModal(item))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'sisaUangDitabungan'))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'hasilPanen'))}</td>

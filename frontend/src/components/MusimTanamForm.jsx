@@ -13,6 +13,8 @@ const emptyForm = {
   periode: '',
 }
 
+const pilihanMusim = [1, 2, 3, 4, 5, 6]
+
 const inputClass =
   'h-11 w-full rounded-md border border-line bg-white px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/25'
 
@@ -22,6 +24,11 @@ function angka(value) {
 
 function totalRows(rows = []) {
   return rows.reduce((sum, row) => sum + angka(row.nominal), 0)
+}
+
+function periodeBagian(periode) {
+  const [musim = '', tahun = ''] = String(periode || '').split('/')
+  return { musim, tahun }
 }
 
 function rowsFromApi(list = []) {
@@ -129,7 +136,7 @@ function Field({ label, required, children }) {
   )
 }
 
-export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], initial, onSubmit, onCancel, saving }) {
+export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], items = [], initial, onSubmit, onCancel, saving }) {
   const [form, setForm] = useState(emptyForm)
   const [modals, setModals] = useState([])
   const [biayaAdmin, setBiayaAdmin] = useState([])
@@ -143,6 +150,23 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
   const [pelunasan, setPelunasan] = useState([])
   const [bisarohZakat, setBisarohZakat] = useState([])
   const [error, setError] = useState('')
+
+  const { musim, tahun } = periodeBagian(form.periode)
+  const tahunDefault = form.tanggalMulai
+    ? form.tanggalMulai.slice(0, 4)
+    : String(new Date().getFullYear())
+  const musimTercatat = form.lahanId
+    ? [
+        ...new Set(
+          items
+            .filter((item) => Number(item.lahanId) === Number(form.lahanId))
+            .filter((item) => String(item.id) !== String(initial?.id))
+            .filter((item) => !tahun || String(item.periode || '').split('/')[1] === String(tahun))
+            .map((item) => String(item.periode || '').split('/')[0])
+            .filter(Boolean),
+        ),
+      ].sort((a, b) => Number(a) - Number(b))
+    : []
 
   useEffect(() => {
     setForm(
@@ -174,10 +198,26 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
     setForm((state) => ({ ...state, [key]: value }))
   }
 
+  function changeMusim(value) {
+    if (!value) {
+      change('periode', '')
+      return
+    }
+    change('periode', `${value}/${tahun || tahunDefault}`)
+  }
+
+  function changeTahun(value) {
+    if (!value) {
+      change('periode', '')
+      return
+    }
+    change('periode', `${musim || '1'}/${value}`)
+  }
+
   function submit(event) {
     event.preventDefault()
     if (!form.lahanId || !form.tanggalMulai || !form.tanggalPanen || !form.periode.trim()) {
-      setError('Identitas usaha tani, tanggal mulai tanam, tanggal panen, dan periode wajib diisi.')
+      setError('Identitas usaha tani, musim tanam, tanggal mulai tanam, dan tanggal panen wajib diisi.')
       return
     }
 
@@ -256,7 +296,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
             {initial ? 'Ubah Catatan Musim Tanam' : 'Catat Musim Tanam'}
           </h4>
           <p className="text-[13px] text-body">
-            Pilih identitas usaha tani, lalu isi tanggal mulai tanam, tanggal panen, dan periode.
+            Pilih identitas usaha tani dan musim tanam, lalu isi tanggal mulai tanam dan tanggal panen.
           </p>
         </div>
         <button
@@ -288,14 +328,49 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
             ))}
           </select>
         </Field>
-        <Field label="Periode/Tahun" required>
-          <input
-            className={inputClass}
-            value={form.periode}
-            onChange={(event) => change('periode', event.target.value)}
-            placeholder="Contoh: 1/2026"
-          />
-        </Field>
+        <div>
+          <span className="mb-2 block text-[13px] font-medium text-ink">
+            Musim Tanam <span className="text-danger">*</span>
+          </span>
+          <div className="grid grid-cols-[1.3fr_1fr] gap-3">
+            <select
+              aria-label="Musim tanam"
+              className={inputClass}
+              value={musim}
+              onChange={(event) => changeMusim(event.target.value)}
+            >
+              <option value="">-- Pilih musim --</option>
+              {pilihanMusim.map((nomor) => (
+                <option key={nomor} value={nomor}>Musim {nomor}</option>
+              ))}
+            </select>
+            <input
+              aria-label="Tahun musim tanam"
+              type="number"
+              inputMode="numeric"
+              min="2000"
+              max="2100"
+              className={inputClass}
+              value={tahun}
+              onChange={(event) => changeTahun(event.target.value)}
+              placeholder="Tahun"
+            />
+          </div>
+          <span className="mt-2 block text-[12px] text-muted">
+            {musim && tahun
+              ? `Tersimpan sebagai periode ${musim}/${tahun}.`
+              : 'Pilih musim tanam dan tahun.'}
+          </span>
+          {musim && tahun && musimTercatat.includes(musim) ? (
+            <span className="mt-1 block text-[12px] text-danger">
+              Musim {musim} tahun {tahun} sudah tercatat untuk lahan ini.
+            </span>
+          ) : musimTercatat.length > 0 ? (
+            <span className="mt-1 block text-[12px] text-muted">
+              Sudah tercatat untuk lahan ini{tahun ? ` pada ${tahun}` : ''}: Musim {musimTercatat.join(', ')}.
+            </span>
+          ) : null}
+        </div>
         <Field label="Tanggal Mulai Tanam" required>
           <input
             type="date"
