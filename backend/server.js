@@ -45,6 +45,9 @@ let demoMusimTanam = [
     biayaAdmin: [
       { id: 6, tanggal: '2026-01-04', rincian: 'Administrasi lahan', nominal: 25000 },
     ],
+    biayaSewaLahan: [
+      { id: 3, tanggal: '2026-01-03', rincian: 'Sewa lahan', nominal: 50000 },
+    ],
     ujroh: [
       { id: 4, tanggal: '2026-01-06', rincian: 'Jasa penggarap', nominal: 150000 },
     ],
@@ -69,6 +72,7 @@ let demoMusimTanam = [
       { id: 5, tanggal: '2026-05-15', rincian: 'Pencairan kantor pusat', nominal: 320000 },
     ],
     biayaAdmin: [],
+    biayaSewaLahan: [],
     ujroh: [],
     pelunasan: [],
     biayaOperasional: [],
@@ -81,6 +85,7 @@ let demoMusimTanam = [
     id: 3, lahanId: 3, tanggalMulai: '2026-01-20', tanggalPanen: '2026-05-15', periode: '1/2026',
     modals: [],
     biayaAdmin: [],
+    biayaSewaLahan: [],
     ujroh: [],
     pelunasan: [],
     biayaOperasional: [],
@@ -210,6 +215,7 @@ function musimTanamFromBody(body = {}) {
   const periode = String(body.periode || '').trim()
   const modals = rincianListFromBody(body.modals)
   const biayaAdmin = rincianListFromBody(body.biayaAdmin ?? body.biaya_admin)
+  const biayaSewaLahan = rincianListFromBody(body.biayaSewaLahan ?? body.biaya_sewa_lahan)
   const sisaUangDitabungan = rincianListFromBody(
     body.sisaUangDitabungan ?? body.sisa_uang_ditabungan,
   )
@@ -221,7 +227,7 @@ function musimTanamFromBody(body = {}) {
   const pelunasan = rincianListFromBody(body.pelunasan)
   const bisarohZakat = rincianListFromBody(body.bisarohZakat ?? body.bisaroh_zakat)
   const groups = [
-    modals, biayaAdmin, sisaUangDitabungan, pekerja, biayaSaprotan,
+    modals, biayaAdmin, biayaSewaLahan, sisaUangDitabungan, pekerja, biayaSaprotan,
     biayaOperasional, hasilPanen, ujroh, pelunasan, bisarohZakat,
   ]
   if (groups.some((group) => group === null)) return null
@@ -230,7 +236,7 @@ function musimTanamFromBody(body = {}) {
 
   return {
     lahanId, tanggalMulai, tanggalPanen, periode,
-    modals, biayaAdmin, sisaUangDitabungan, pekerja, biayaSaprotan,
+    modals, biayaAdmin, biayaSewaLahan, sisaUangDitabungan, pekerja, biayaSaprotan,
     biayaOperasional, hasilPanen, ujroh, pelunasan, bisarohZakat,
   }
 }
@@ -240,7 +246,7 @@ function demoMusimWithNama(row) {
 }
 
 const emptyDetails = () => ({
-  modals: [], biayaAdmin: [], sisaUangDitabungan: [], pekerja: [],
+  modals: [], biayaAdmin: [], biayaSewaLahan: [], sisaUangDitabungan: [], pekerja: [],
   biayaSaprotan: [], biayaOperasional: [], hasilPanen: [],
   ujroh: [], pelunasan: [], bisarohZakat: [],
 })
@@ -248,6 +254,7 @@ const emptyDetails = () => ({
 const jenisRincian = [
   ['modal', 'modals'],
   ['biaya_admin', 'biayaAdmin'],
+  ['biaya_sewa_lahan', 'biayaSewaLahan'],
   ['sisa_uang_ditabungan', 'sisaUangDitabungan'],
   ['biaya_operasional', 'biayaOperasional'],
   ['hasil_panen', 'hasilPanen'],

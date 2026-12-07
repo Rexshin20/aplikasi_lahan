@@ -40,6 +40,7 @@ export function hitungRingkasan(item = {}) {
   const totalHasilPanen = jumlahNominal(item.hasilPanen)
   const totalModal = totalPembiayaan + totalHasilPanen
   const totalAdmin = jumlahNominal(item.biayaAdmin)
+  const totalSewa = jumlahNominal(item.biayaSewaLahan)
   const totalUjroh = jumlahNominal(item.ujroh)
   const totalPelunasan = jumlahNominal(item.pelunasan)
   const totalPekerja = jumlahPekerja(item.pekerja)
@@ -48,6 +49,7 @@ export function hitungRingkasan(item = {}) {
   const totalBisaroh = jumlahNominal(item.bisarohZakat)
   const totalBiaya =
     totalAdmin +
+    totalSewa +
     totalUjroh +
     totalPelunasan +
     totalPekerja +
@@ -61,6 +63,7 @@ export function hitungRingkasan(item = {}) {
     totalHasilPanen,
     totalModal,
     totalAdmin,
+    totalSewa,
     totalUjroh,
     totalPelunasan,
     totalPekerja,

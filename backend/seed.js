@@ -87,6 +87,7 @@ export async function seed({ log = true } = {}) {
     ['Sawah Utara', '1/2026', 'modal', '2026-01-10', 'Pencairan kantor pusat', 450000],
     ['Sawah Utara', '1/2026', 'modal', '2026-01-18', 'Pencairan kantor pusat', 275000],
     ['Sawah Utara', '1/2026', 'biaya_admin', '2026-01-04', 'Administrasi lahan', 25000],
+    ['Sawah Utara', '1/2026', 'biaya_sewa_lahan', '2026-01-03', 'Sewa lahan', 50000],
     ['Sawah Utara', '1/2026', 'ujroh', '2026-01-06', 'Jasa penggarap', 150000],
     ['Sawah Utara', '1/2026', 'pelunasan', '2026-01-10', 'Pelunasan pembiayaan', 100000],
     ['Kebun Selatan', '2/2026', 'modal', '2026-05-15', 'Pencairan kantor pusat', 320000],

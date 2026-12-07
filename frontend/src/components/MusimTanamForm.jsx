@@ -133,6 +133,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
   const [form, setForm] = useState(emptyForm)
   const [modals, setModals] = useState([])
   const [biayaAdmin, setBiayaAdmin] = useState([])
+  const [biayaSewaLahan, setBiayaSewaLahan] = useState('')
   const [sisaUangDitabungan, setSisaUangDitabungan] = useState('')
   const [pekerja, setPekerja] = useState([])
   const [biayaSaprotan, setBiayaSaprotan] = useState([])
@@ -156,6 +157,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
     )
     setModals(initial ? rowsFromApi(initial.modals) : [])
     setBiayaAdmin(initial ? rowsFromApi(initial.biayaAdmin) : [])
+    setBiayaSewaLahan(initial ? String(initial.biayaSewaLahan?.[0]?.nominal ?? '') : '')
     setSisaUangDitabungan(
       initial ? String(initial.sisaUangDitabungan?.[0]?.nominal ?? '') : '',
     )
@@ -187,6 +189,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
     const groups = {
       modals: validatedRows(modals),
       biayaAdmin: validatedRows(biayaAdmin),
+      biayaSewaLahan: nominalRows(biayaSewaLahan, 'Biaya Sewa Lahan'),
       sisaUangDitabungan: nominalRows(sisaUangDitabungan, 'Sisa Uang di Tabungan'),
       pekerja: validatedPekerja(pekerja),
       biayaSaprotan: validatedSaprotan(biayaSaprotan),
@@ -199,6 +202,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
     const groupLabels = {
       modals: 'Pembiayaan',
       biayaAdmin: 'Biaya Admin',
+      biayaSewaLahan: 'Biaya Sewa Lahan',
       pekerja: 'Biaya Pekerja',
       biayaSaprotan: 'Biaya Saprotan',
       biayaOperasional: 'Biaya Operasional',
@@ -228,6 +232,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
 
   const totalBiaya =
     totalRows(biayaAdmin) +
+    angka(biayaSewaLahan) +
     totalRows(ujroh) +
     totalRows(pelunasan) +
     pekerja.reduce(
@@ -362,6 +367,15 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], in
         addLabel="Tambah Biaya Admin"
         emptyText="Belum ada biaya admin. Klik Tambah Biaya Admin untuk mengisinya."
         placeholder="Contoh: Administrasi lahan"
+      />
+
+      <NominalForm
+        label="Biaya Sewa Lahan"
+        description="Catat nominal biaya sewa lahan untuk musim tanam ini."
+        totalLabel="Total biaya sewa lahan"
+        value={biayaSewaLahan}
+        onChange={setBiayaSewaLahan}
+        placeholder="Contoh: Rp 5.000"
       />
 
       <RincianBiayaForm
