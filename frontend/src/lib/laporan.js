@@ -33,6 +33,7 @@ export function jumlahSaprotan(rows = []) {
 
 /**
  * Total Modal = Pembiayaan + Hasil Panen
+ * Laba/Rugi = Hasil Panen - Total Biaya
  * Modal Akhir = Total Modal - Total Biaya
  */
 export function hitungRingkasan(item = {}) {
@@ -56,6 +57,7 @@ export function hitungRingkasan(item = {}) {
     totalSaprotan +
     totalOperasional +
     totalBisaroh
+  const labaRugi = totalHasilPanen - totalBiaya
   const modalAkhir = totalModal - totalBiaya
 
   return {
@@ -71,6 +73,7 @@ export function hitungRingkasan(item = {}) {
     totalOperasional,
     totalBisaroh,
     totalBiaya,
+    labaRugi,
     modalAkhir,
   }
 }

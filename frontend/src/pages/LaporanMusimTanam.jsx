@@ -209,6 +209,11 @@ export default function LaporanMusimTanam() {
     { label: 'Biaya Operasional', value: r.totalOperasional },
     { label: 'Bisaroh & Zakat', value: r.totalBisaroh },
     { label: 'Total Biaya', value: r.totalBiaya, kelas: 'total' },
+    {
+      label: 'Laba/Rugi',
+      value: r.labaRugi,
+      kelas: r.labaRugi > 0 ? 'laba' : r.labaRugi < 0 ? 'rugi' : '',
+    },
     { label: 'Modal Akhir', value: r.modalAkhir, kelas: 'final' },
   ]
 

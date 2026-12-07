@@ -213,6 +213,16 @@
   border-bottom: 15px solid #fff;
 }
 
+.laporan-ringkasan tr.laba td {
+  background: #e3f2e1;
+  color: #14532d;
+}
+
+.laporan-ringkasan tr.rugi td {
+  background: #fde8e8;
+  color: #7f1d1d;
+}
+
 .laporan-ringkasan tr.final td {
   background: #1b5e20;
   color: #fff;

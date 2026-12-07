@@ -286,6 +286,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
     totalRows(biayaOperasional) +
     totalRows(bisarohZakat)
 
+  const labaRugi = angka(hasilPanen) - totalBiaya
   const modalAkhir = totalModal - totalBiaya
 
   return (
@@ -509,6 +510,19 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
           <span className="text-[13px] text-body">Total Biaya</span>
           <span className="text-[13px] font-medium text-ink">{rupiah(totalBiaya)}</span>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+          <span className="text-[13px] text-body">Laba/Rugi (Hasil Panen - Total Biaya)</span>
+          <span
+            className={`text-[13px] font-medium ${
+              labaRugi > 0 ? 'text-success' : labaRugi < 0 ? 'text-danger' : 'text-ink'
+            }`}
+          >
+            {rupiah(labaRugi)}{' '}
+            <span className="font-normal">
+              ({labaRugi > 0 ? 'Laba' : labaRugi < 0 ? 'Rugi' : 'Impas'})
+            </span>
+          </span>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
           <span className="text-[13px] font-medium text-ink">Modal Akhir (Total Modal - Total Biaya)</span>
