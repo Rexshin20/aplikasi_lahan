@@ -339,7 +339,7 @@ export default function LaporanMusimTanam() {
               <div className="laporan-kop-bar">
                 <img
                   className="laporan-kop-logo"
-                  src="/images/logo-koperasi-indonesia.jpg"
+                  src="/images/logo-koperasi-indonesia.webp"
                   alt="Lambang Koperasi Indonesia"
                 />
                 <div className="laporan-kop-teks">
