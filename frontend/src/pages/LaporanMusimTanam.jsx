@@ -73,7 +73,6 @@ const yellowSectionTitles = new Set([
   'Pembiayaan',
   'Hasil Panen',
   'Biaya Admin',
-  'Biaya Sewa Lahan',
   'Ujroh',
   'Pelunasan',
   'Biaya Pekerja',
@@ -189,7 +188,6 @@ export default function LaporanMusimTanam() {
     item.pekerja,
     item.sisaUangDitabungan,
     item.biayaAdmin,
-    item.biayaSewaLahan,
     item.ujroh,
     item.pelunasan,
     item.modals,
@@ -327,12 +325,6 @@ export default function LaporanMusimTanam() {
             {item.biayaAdmin?.length > 0 && (
               <Section title="Biaya Admin">
                 <RincianTable rows={item.biayaAdmin} label="Rincian" />
-              </Section>
-            )}
-
-            {item.biayaSewaLahan?.length > 0 && (
-              <Section title="Biaya Sewa Lahan">
-                <RincianTable rows={item.biayaSewaLahan} label="Rincian" />
               </Section>
             )}
 
