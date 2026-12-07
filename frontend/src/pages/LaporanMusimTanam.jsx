@@ -246,6 +246,8 @@ export default function LaporanMusimTanam() {
     bagianTerpilih.has('pembiayaan') && bagianTerpilih.has('hasilPanen')
   const semuaBagianBiayaTerpilih = BAGIAN_BIAYA.every((kunci) => bagianTerpilih.has(kunci))
   const totalanTerpilih = totalModalTerpilih && semuaBagianBiayaTerpilih
+  const modeCuplikan =
+    bagianTerpilih.size > 0 && bagianTerpilih.size < BAGIAN_RINCIAN.length
 
   const ringkasan = [
     { label: 'Pembiayaan', value: r.totalPembiayaan, tampil: bagianTerpilih.has('pembiayaan') },
@@ -267,7 +269,7 @@ export default function LaporanMusimTanam() {
       tampil: totalanTerpilih,
     },
     { label: 'Modal Akhir', value: r.modalAkhir, kelas: 'final', tampil: totalanTerpilih },
-  ].filter((row) => row.tampil)
+  ].filter((row) => row.tampil || bagianTerpilih.size === 0)
 
   return (
     <div className="laporan-page">
@@ -331,7 +333,7 @@ export default function LaporanMusimTanam() {
                 ))}
               </div>
               <p className="mt-3 border-t border-line pt-2 text-[12px] leading-5 text-muted">
-                Identitas selalu ikut. Baris Ringkasan mengikuti bagian yang dicentang; total hanya muncul kalau semua komponennya dicentang.
+                Semua = laporan lengkap. Tanpa rincian = Identitas + Ringkasan saja. Pilihan sebagian hanya menampilkan rincian bagiannya itu.
               </p>
             </div>
           </details>
@@ -365,8 +367,9 @@ export default function LaporanMusimTanam() {
           Lahan {namaLahan}
         </div>
 
-        <section className="laporan-section laporan-section--first laporan-section--identitas">
-          <h2 className="laporan-section-title">Identitas Usaha Tani</h2>
+        {!modeCuplikan && (
+          <section className="laporan-section laporan-section--first laporan-section--identitas">
+            <h2 className="laporan-section-title">Identitas Usaha Tani</h2>
           <table className="laporan-identitas">
             <tbody>
               {[
@@ -387,9 +390,10 @@ export default function LaporanMusimTanam() {
               ))}
             </tbody>
           </table>
-        </section>
+          </section>
+        )}
 
-        {ringkasan.length > 0 && (
+        {!modeCuplikan && ringkasan.length > 0 && (
           <section className="laporan-section laporan-section--ringkasan">
             <h2 className="laporan-section-title">Ringkasan Keuangan</h2>
           <table className="laporan-ringkasan">
@@ -410,13 +414,15 @@ export default function LaporanMusimTanam() {
           </section>
         )}
 
-        <div className="laporan-signature">
-          <p>Tuban, {tanggalPanjang(new Date())}</p>
-          <p>{KOPERASI.nama}</p>
-          <p>Direktur</p>
-          <div className="laporan-signature-space" />
-          <p className="laporan-signature-name">{KOPERASI.direktur}</p>
-        </div>
+        {!modeCuplikan && (
+          <div className="laporan-signature">
+            <p>Tuban, {tanggalPanjang(new Date())}</p>
+            <p>{KOPERASI.nama}</p>
+            <p>Direktur</p>
+            <div className="laporan-signature-space" />
+            <p className="laporan-signature-name">{KOPERASI.direktur}</p>
+          </div>
+        )}
 
         {adaRincian && bagianTerpilih.size > 0 && (
           <div className="laporan-detail">
@@ -531,6 +537,16 @@ export default function LaporanMusimTanam() {
                 <RincianTable rows={item.hasilPanen} label="Rincian" />
               </Section>
             )}
+          </div>
+        )}
+
+        {modeCuplikan && (
+          <div className="laporan-signature">
+            <p>Tuban, {tanggalPanjang(new Date())}</p>
+            <p>{KOPERASI.nama}</p>
+            <p>Direktur</p>
+            <div className="laporan-signature-space" />
+            <p className="laporan-signature-name">{KOPERASI.direktur}</p>
           </div>
         )}
 
