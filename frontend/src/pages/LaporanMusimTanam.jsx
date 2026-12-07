@@ -73,8 +73,7 @@ const yellowSectionTitles = new Set([
   'Pembiayaan',
   'Hasil Panen',
   'Biaya Admin',
-  'Ujroh',
-  'Pelunasan',
+  'Ujroh & Pelunasan',
   'Biaya Pekerja',
   'Biaya Saprotan',
   'Biaya Operasional',
@@ -84,8 +83,7 @@ const yellowSectionTitles = new Set([
 const BAGIAN_RINCIAN = [
   { kunci: 'pembiayaan', label: 'Pembiayaan' },
   { kunci: 'biayaAdmin', label: 'Biaya Admin' },
-  { kunci: 'ujroh', label: 'Ujroh' },
-  { kunci: 'pelunasan', label: 'Pelunasan' },
+  { kunci: 'ujrohPelunasan', label: 'Ujroh & Pelunasan' },
   { kunci: 'sisaUang', label: 'Sisa Uang di Tabungan' },
   { kunci: 'pekerja', label: 'Biaya Pekerja' },
   { kunci: 'saprotan', label: 'Biaya Saprotan' },
@@ -96,8 +94,7 @@ const BAGIAN_RINCIAN = [
 
 const BAGIAN_BIAYA = [
   'biayaAdmin',
-  'ujroh',
-  'pelunasan',
+  'ujrohPelunasan',
   'pekerja',
   'saprotan',
   'operasional',
@@ -229,6 +226,10 @@ export default function LaporanMusimTanam() {
     item.hasilPanen,
   ].some((rows) => rows?.length > 0)
 
+  const rincianUjrohPelunasan = [...(item.ujroh || []), ...(item.pelunasan || [])].sort((a, b) =>
+    String(a.tanggal || '').localeCompare(String(b.tanggal || '')),
+  )
+
   const totalModalTerpilih =
     bagianTerpilih.has('pembiayaan') && bagianTerpilih.has('hasilPanen')
   const semuaBagianBiayaTerpilih = BAGIAN_BIAYA.every((kunci) => bagianTerpilih.has(kunci))
@@ -242,8 +243,7 @@ export default function LaporanMusimTanam() {
     { label: 'Total Modal', value: r.totalModal, kelas: 'total', tampil: totalModalTerpilih },
     { label: 'Biaya Admin', value: r.totalAdmin, tampil: bagianTerpilih.has('biayaAdmin') },
     { label: 'Biaya Sewa Lahan', value: r.totalSewa, tampil: semuaBagianBiayaTerpilih },
-    { label: 'Ujroh', value: r.totalUjroh, tampil: bagianTerpilih.has('ujroh') },
-    { label: 'Pelunasan', value: r.totalPelunasan, tampil: bagianTerpilih.has('pelunasan') },
+    { label: 'Ujroh & Pelunasan', value: r.totalUjrohPelunasan, tampil: bagianTerpilih.has('ujrohPelunasan') },
     { label: 'Biaya Pekerja', value: r.totalPekerja, tampil: bagianTerpilih.has('pekerja') },
     { label: 'Biaya Saprotan', value: r.totalSaprotan, tampil: bagianTerpilih.has('saprotan') },
     { label: 'Biaya Operasional', value: r.totalOperasional, tampil: bagianTerpilih.has('operasional') },
@@ -428,15 +428,9 @@ export default function LaporanMusimTanam() {
               </Section>
             )}
 
-            {bagianTerpilih.has('ujroh') && item.ujroh?.length > 0 && (
-              <Section title="Ujroh">
-                <RincianTable rows={item.ujroh} label="Rincian" />
-              </Section>
-            )}
-
-            {bagianTerpilih.has('pelunasan') && item.pelunasan?.length > 0 && (
-              <Section title="Pelunasan">
-                <RincianTable rows={item.pelunasan} label="Rincian" />
+            {bagianTerpilih.has('ujrohPelunasan') && rincianUjrohPelunasan.length > 0 && (
+              <Section title="Ujroh & Pelunasan">
+                <RincianTable rows={rincianUjrohPelunasan} label="Rincian" />
               </Section>
             )}
 

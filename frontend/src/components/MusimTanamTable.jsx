@@ -104,7 +104,7 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[2500px] text-left text-[13px]">
+        <table className="w-full min-w-[2380px] text-left text-[13px]">
           <thead className="bg-[#f6f8fb] text-[12px] uppercase tracking-wide text-muted">
             <tr>
               <th className="px-6 py-3 font-medium">Identitas Usaha Tani</th>
@@ -116,8 +116,7 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
               <th className="px-4 py-3 font-medium">Total Hasil Panen</th>
               <th className="px-4 py-3 font-medium">Total Biaya Admin</th>
               <th className="px-4 py-3 font-medium">Total Biaya Sewa Lahan</th>
-              <th className="px-4 py-3 font-medium">Total Ujroh</th>
-              <th className="px-4 py-3 font-medium">Total Pelunasan</th>
+              <th className="px-4 py-3 font-medium">Total Ujroh &amp; Pelunasan</th>
               <th className="px-4 py-3 font-medium">Total Biaya Pekerja</th>
               <th className="px-4 py-3 font-medium">Total Biaya Saprotan</th>
               <th className="px-4 py-3 font-medium">Total Biaya Operasional</th>
@@ -130,12 +129,12 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
           <tbody className="divide-y divide-line">
             {loading && (
               <tr>
-                <td colSpan={18} className="px-6 py-10 text-center text-body">Memuat catatan musim tanam...</td>
+                <td colSpan={17} className="px-6 py-10 text-center text-body">Memuat catatan musim tanam...</td>
               </tr>
             )}
             {!loading && filtered.length === 0 && (
               <tr>
-                <td colSpan={18} className="px-6 py-10 text-center text-body">
+                <td colSpan={17} className="px-6 py-10 text-center text-body">
                   {items.length ? 'Tidak ada catatan yang cocok.' : 'Belum ada catatan musim tanam.'}
                 </td>
               </tr>
@@ -157,8 +156,7 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'hasilPanen'))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'biayaAdmin'))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'biayaSewaLahan'))}</td>
-                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'ujroh'))}</td>
-                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'pelunasan'))}</td>
+                  <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'ujroh') + totalGroup(item, 'pelunasan'))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalPekerja(item))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalSaprotan(item))}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{rupiah(totalGroup(item, 'biayaOperasional'))}</td>

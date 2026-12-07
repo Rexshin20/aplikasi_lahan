@@ -44,6 +44,7 @@ export function hitungRingkasan(item = {}) {
   const totalSewa = jumlahNominal(item.biayaSewaLahan)
   const totalUjroh = jumlahNominal(item.ujroh)
   const totalPelunasan = jumlahNominal(item.pelunasan)
+  const totalUjrohPelunasan = totalUjroh + totalPelunasan
   const totalPekerja = jumlahPekerja(item.pekerja)
   const totalSaprotan = jumlahSaprotan(item.biayaSaprotan)
   const totalOperasional = jumlahNominal(item.biayaOperasional)
@@ -68,6 +69,7 @@ export function hitungRingkasan(item = {}) {
     totalSewa,
     totalUjroh,
     totalPelunasan,
+    totalUjrohPelunasan,
     totalPekerja,
     totalSaprotan,
     totalOperasional,

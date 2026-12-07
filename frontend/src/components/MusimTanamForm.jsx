@@ -148,7 +148,6 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
   const [biayaOperasional, setBiayaOperasional] = useState([])
   const [hasilPanen, setHasilPanen] = useState('')
   const [ujroh, setUjroh] = useState([])
-  const [pelunasan, setPelunasan] = useState([])
   const [bisarohZakat, setBisarohZakat] = useState([])
   const [error, setError] = useState('')
 
@@ -190,8 +189,14 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
     setBiayaSaprotan(initial ? saprotanRowsFromApi(initial.biayaSaprotan) : [])
     setBiayaOperasional(initial ? rowsFromApi(initial.biayaOperasional) : [])
     setHasilPanen(initial ? String(initial.hasilPanen?.[0]?.nominal ?? '') : '')
-    setUjroh(initial ? rowsFromApi(initial.ujroh ?? initial.ujrohPelunasan) : [])
-    setPelunasan(initial ? rowsFromApi(initial.pelunasan) : [])
+    setUjroh(
+      initial
+        ? rowsFromApi([
+            ...(initial.ujroh ?? initial.ujrohPelunasan ?? []),
+            ...(initial.pelunasan ?? []),
+          ])
+        : [],
+    )
     setBisarohZakat(initial ? rowsFromApi(initial.bisarohZakat) : [])
   }, [initial])
 
@@ -239,7 +244,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
       biayaOperasional: validatedRows(biayaOperasional),
       hasilPanen: nominalRows(hasilPanen, 'Hasil Panen'),
       ujroh: validatedRows(ujroh),
-      pelunasan: validatedRows(pelunasan),
+      pelunasan: [],
       bisarohZakat: validatedRows(bisarohZakat),
     }
     const groupLabels = {
@@ -249,8 +254,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
       pekerja: 'Biaya Pekerja',
       biayaSaprotan: 'Biaya Saprotan',
       biayaOperasional: 'Biaya Operasional',
-      ujroh: 'Ujroh',
-      pelunasan: 'Pelunasan',
+      ujroh: 'Ujroh & Pelunasan',
       bisarohZakat: 'Bisaroh & Zakat',
     }
     const incompleteGroups = Object.entries(groups)
@@ -277,7 +281,6 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
     totalRows(biayaAdmin) +
     angka(biayaSewaLahan) +
     totalRows(ujroh) +
-    totalRows(pelunasan) +
     pekerja.reduce(
       (sum, row) => sum + angka(row.jumlahTenagaKerja) * angka(row.upahPekerja),
       0,
@@ -472,25 +475,14 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
       />
 
       <RincianBiayaForm
-        label="Ujroh"
-        description="Catat ujroh untuk musim tanam ini. Bisa lebih dari satu baris."
-        totalLabel="Total ujroh"
+        label="Ujroh & Pelunasan"
+        description="Catat ujroh dan pelunasan untuk musim tanam ini. Bisa lebih dari satu baris."
+        totalLabel="Total ujroh & pelunasan"
         rows={ujroh}
         onChange={setUjroh}
-        addLabel="Tambah Ujroh"
-        emptyText="Belum ada ujroh. Klik Tambah Ujroh untuk mengisinya."
+        addLabel="Tambah Ujroh & Pelunasan"
+        emptyText="Belum ada ujroh & pelunasan. Klik Tambah Ujroh & Pelunasan untuk mengisinya."
         placeholder="Contoh: Jasa penggarap"
-      />
-
-      <RincianBiayaForm
-        label="Pelunasan"
-        description="Catat pelunasan untuk musim tanam ini. Bisa lebih dari satu baris."
-        totalLabel="Total pelunasan"
-        rows={pelunasan}
-        onChange={setPelunasan}
-        addLabel="Tambah Pelunasan"
-        emptyText="Belum ada pelunasan. Klik Tambah Pelunasan untuk mengisinya."
-        placeholder="Contoh: Pelunasan pembiayaan"
       />
 
       <RincianPekerjaForm rows={pekerja} onChange={setPekerja} />
