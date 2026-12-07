@@ -94,10 +94,33 @@ let demoMusimTanam = [
     biayaSaprotan: [],
     pekerja: [],
   },
+  {
+    id: 4, lahanId: 1, tanggalMulai: '2026-05-02', tanggalPanen: '2026-08-25', periode: '2/2026',
+    modals: [
+      { id: 7, tanggal: '2026-05-06', rincian: 'Pencairan kantor pusat', nominal: 600000 },
+    ],
+    biayaAdmin: [],
+    biayaSewaLahan: [
+      { id: 8, tanggal: '2026-05-01', rincian: 'Sewa lahan', nominal: 50000 },
+    ],
+    ujroh: [
+      { id: 9, tanggal: '2026-05-03', rincian: 'Jasa penggarap', nominal: 150000 },
+    ],
+    pelunasan: [],
+    biayaOperasional: [],
+    hasilPanen: [
+      { id: 10, tanggal: '2026-08-25', rincian: 'Hasil Panen', nominal: 2000000 },
+    ],
+    bisarohZakat: [],
+    biayaSaprotan: [],
+    pekerja: [
+      { id: 9, tanggal: '2026-05-10', kegiatan: 'Tanam padi', jumlahTenagaKerja: 5, upahPekerja: 80000, jumlahUpah: 400000 },
+    ],
+  },
 ]
 
-let nextDemoRincianId = 7
-let nextDemoPekerjaId = 9
+let nextDemoRincianId = 11
+let nextDemoPekerjaId = 10
 let nextDemoSaprotanId = 2
 
 function lahanFromBody(body = {}) {

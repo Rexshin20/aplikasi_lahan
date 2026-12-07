@@ -67,6 +67,7 @@ export async function seed({ log = true } = {}) {
 
   const musimTanam = [
     ['Sawah Utara', '2026-01-05', '2026-04-20', '1/2026'],
+    ['Sawah Utara', '2026-05-02', '2026-08-25', '2/2026'],
     ['Kebun Selatan', '2026-05-12', '2026-08-05', '2/2026'],
     ['Lahan Timur', '2026-01-20', '2026-05-15', '1/2026'],
   ]
@@ -90,6 +91,10 @@ export async function seed({ log = true } = {}) {
     ['Sawah Utara', '1/2026', 'biaya_sewa_lahan', '2026-01-03', 'Sewa lahan', 50000],
     ['Sawah Utara', '1/2026', 'ujroh', '2026-01-06', 'Jasa penggarap', 150000],
     ['Sawah Utara', '1/2026', 'pelunasan', '2026-01-10', 'Pelunasan pembiayaan', 100000],
+    ['Sawah Utara', '2/2026', 'modal', '2026-05-06', 'Pencairan kantor pusat', 600000],
+    ['Sawah Utara', '2/2026', 'biaya_sewa_lahan', '2026-05-01', 'Sewa lahan', 50000],
+    ['Sawah Utara', '2/2026', 'ujroh', '2026-05-03', 'Jasa penggarap', 150000],
+    ['Sawah Utara', '2/2026', 'hasil_panen', '2026-08-25', 'Hasil Panen', 2000000],
     ['Kebun Selatan', '2/2026', 'modal', '2026-05-15', 'Pencairan kantor pusat', 320000],
   ]
 
@@ -134,6 +139,7 @@ export async function seed({ log = true } = {}) {
   const pekerjaContoh = [
     ['Sawah Utara', '1/2026', '2026-01-08', 'Bajak sawah', 4, 100000, 400000],
     ['Sawah Utara', '1/2026', '2026-01-12', 'Tanam padi', 6, 80000, 480000],
+    ['Sawah Utara', '2/2026', '2026-05-10', 'Tanam padi', 5, 80000, 400000],
   ]
 
   for (const [nama, periode, tanggal, kegiatan, jumlahTenagaKerja, upahPekerja, jumlahUpah] of pekerjaContoh) {
