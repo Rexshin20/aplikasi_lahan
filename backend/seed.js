@@ -65,6 +65,32 @@ export async function seed({ log = true } = {}) {
   const lahanRows = await query('SELECT id, nama FROM lahan')
   const lahanIds = Object.fromEntries(lahanRows.map((row) => [row.nama, row.id]))
 
+  const komoditasList = ['Padi', 'Jagung', 'Cabai (Lombok)']
+
+  for (const namaKomoditas of komoditasList) {
+    await query(
+      `INSERT INTO komoditas (nama) VALUES (?)
+       ON DUPLICATE KEY UPDATE nama = VALUES(nama)`,
+      [namaKomoditas],
+    )
+  }
+
+  const komoditasRows = await query('SELECT id, nama FROM komoditas')
+  const komoditasIds = Object.fromEntries(komoditasRows.map((row) => [row.nama, row.id]))
+  const lahanKomoditas = [
+    ['Sawah Utara', 'Padi'],
+    ['Kebun Selatan', 'Jagung'],
+    ['Lahan Timur', 'Cabai (Lombok)'],
+  ]
+
+  for (const [namaLahan, namaKomoditas] of lahanKomoditas) {
+    if (!lahanIds[namaLahan] || !komoditasIds[namaKomoditas]) continue
+    await query('UPDATE lahan SET komoditas_id = ? WHERE id = ?', [
+      komoditasIds[namaKomoditas],
+      lahanIds[namaLahan],
+    ])
+  }
+
   const musimTanam = [
     ['Sawah Utara', '2026-01-05', '2026-04-20', '1/2026'],
     ['Sawah Utara', '2026-05-02', '2026-08-25', '2/2026'],

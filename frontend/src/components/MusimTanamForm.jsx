@@ -327,7 +327,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
           >
             <option value="">-- Pilih Usaha Tani --</option>
             {lahanOptions.map((lahan) => (
-              <option key={lahan.id} value={lahan.id}>{lahan.nama}</option>
+              <option key={lahan.id} value={lahan.id}>{lahan.nama}{lahan.komoditas ? ` — ${lahan.komoditas}` : ''}</option>
             ))}
           </select>
         </Field>

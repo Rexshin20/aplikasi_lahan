@@ -29,11 +29,11 @@ const fallbackLeaders = [
 const fallbackLahan = [
   { id: 1, nama: 'Sawah Utara', pengelola: 'Ahmad Suryana', lokasi: 'Desa Margasari, Kec. Sukamaju', pemilik: 'Pak Amin', luas: '2,5 hektar', komoditasId: 1, komoditas: 'Padi' },
   { id: 2, nama: 'Kebun Selatan', pengelola: 'Siti Aminah', lokasi: 'Desa Cempaka, Kec. Rajeg', pemilik: 'Bu Rina', luas: '1,75 hektar', komoditasId: 2, komoditas: 'Jagung' },
-  { id: 3, nama: 'Lahan Timur', pengelola: 'Budi Santoso', lokasi: 'Kel. Sukahati, Kec. Cibinong', pemilik: 'Pak Joko', luas: '0,9 hektar', komoditasId: 1, komoditas: 'Padi' },
+  { id: 3, nama: 'Lahan Timur', pengelola: 'Budi Santoso', lokasi: 'Kel. Sukahati, Kec. Cibinong', pemilik: 'Pak Joko', luas: '0,9 hektar', komoditasId: 3, komoditas: 'Cabai (Lombok)' },
 ]
 
 let demoLahan = [...fallbackLahan]
-let demoKomoditas = [{ id: 1, nama: 'Padi' }, { id: 2, nama: 'Jagung' }]
+let demoKomoditas = [{ id: 1, nama: 'Padi' }, { id: 2, nama: 'Jagung' }, { id: 3, nama: 'Cabai (Lombok)' }]
 
 let demoMusimTanam = [
   {
@@ -265,7 +265,8 @@ function musimTanamFromBody(body = {}) {
 }
 
 function demoMusimWithNama(row) {
-  return { ...row, namaLahan: demoLahan.find((lahan) => lahan.id === row.lahanId)?.nama || '-' }
+  const lahan = demoLahan.find((item) => item.id === row.lahanId)
+  return { ...row, namaLahan: lahan?.nama || '-', komoditas: lahan?.komoditas || '' }
 }
 
 const emptyDetails = () => ({
@@ -717,10 +718,11 @@ app.get('/api/musim-tanam', requireAuth, async (_req, res) => {
   if (!isDbConfigured) return res.json(demoMusimTanam.map(demoMusimWithNama))
   try {
     const rows = await query(
-      `SELECT m.id, m.lahan_id AS lahanId, l.nama AS namaLahan,
+      `SELECT m.id, m.lahan_id AS lahanId, l.nama AS namaLahan, COALESCE(k.nama, '') AS komoditas,
               DATE_FORMAT(m.tanggal_mulai, '%Y-%m-%d') AS tanggalMulai,
               DATE_FORMAT(m.tanggal_panen, '%Y-%m-%d') AS tanggalPanen, m.periode
        FROM musim_tanam m JOIN lahan l ON l.id = m.lahan_id
+       LEFT JOIN komoditas k ON k.id = l.komoditas_id
        ORDER BY m.id DESC`,
     )
     res.json(await musimTanamWithDetails(rows))

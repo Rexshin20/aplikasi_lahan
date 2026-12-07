@@ -59,6 +59,7 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
   const filtered = items.filter((item) =>
     [
       item.namaLahan,
+      item.komoditas,
       item.periode,
       labelMusim(item.periode),
       labelLabaRugi(item),
@@ -142,7 +143,12 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
             {!loading &&
               filtered.map((item) => (
                 <tr key={item.id} className="transition-colors hover:bg-[#f9fbfd]">
-                  <td className="whitespace-nowrap px-6 py-4 font-medium text-ink">{item.namaLahan}</td>
+                  <td className="whitespace-nowrap px-6 py-4">
+                    <div className="font-medium text-ink">{item.namaLahan}</div>
+                    {item.komoditas && (
+                      <div className="mt-0.5 text-[12px] font-normal text-muted">{item.komoditas}</div>
+                    )}
+                  </td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{tanggalPendek(item.tanggalMulai)}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{tanggalPendek(item.tanggalPanen)}</td>
                   <td className="whitespace-nowrap px-4 py-4 text-body">{labelMusim(item.periode)}</td>
