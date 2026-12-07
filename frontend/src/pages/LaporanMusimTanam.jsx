@@ -242,26 +242,32 @@ export default function LaporanMusimTanam() {
     item.hasilPanen,
   ].some((rows) => rows?.length > 0)
 
+  const totalModalTerpilih =
+    bagianTerpilih.has('pembiayaan') && bagianTerpilih.has('hasilPanen')
+  const semuaBagianBiayaTerpilih = BAGIAN_BIAYA.every((kunci) => bagianTerpilih.has(kunci))
+  const totalanTerpilih = totalModalTerpilih && semuaBagianBiayaTerpilih
+
   const ringkasan = [
-    { label: 'Pembiayaan', value: r.totalPembiayaan },
-    { label: 'Hasil Panen', value: r.totalHasilPanen },
-    { label: 'Total Modal', value: r.totalModal, kelas: 'total' },
-    { label: 'Biaya Admin', value: r.totalAdmin },
-    { label: 'Biaya Sewa Lahan', value: r.totalSewa },
-    { label: 'Ujroh', value: r.totalUjroh },
-    { label: 'Pelunasan', value: r.totalPelunasan },
-    { label: 'Biaya Pekerja', value: r.totalPekerja },
-    { label: 'Biaya Saprotan', value: r.totalSaprotan },
-    { label: 'Biaya Operasional', value: r.totalOperasional },
-    { label: 'Bisaroh & Zakat', value: r.totalBisaroh },
-    { label: 'Total Biaya', value: r.totalBiaya, kelas: 'total' },
+    { label: 'Pembiayaan', value: r.totalPembiayaan, tampil: bagianTerpilih.has('pembiayaan') },
+    { label: 'Hasil Panen', value: r.totalHasilPanen, tampil: bagianTerpilih.has('hasilPanen') },
+    { label: 'Total Modal', value: r.totalModal, kelas: 'total', tampil: totalModalTerpilih },
+    { label: 'Biaya Admin', value: r.totalAdmin, tampil: bagianTerpilih.has('biayaAdmin') },
+    { label: 'Biaya Sewa Lahan', value: r.totalSewa, tampil: semuaBagianBiayaTerpilih },
+    { label: 'Ujroh', value: r.totalUjroh, tampil: bagianTerpilih.has('ujroh') },
+    { label: 'Pelunasan', value: r.totalPelunasan, tampil: bagianTerpilih.has('pelunasan') },
+    { label: 'Biaya Pekerja', value: r.totalPekerja, tampil: bagianTerpilih.has('pekerja') },
+    { label: 'Biaya Saprotan', value: r.totalSaprotan, tampil: bagianTerpilih.has('saprotan') },
+    { label: 'Biaya Operasional', value: r.totalOperasional, tampil: bagianTerpilih.has('operasional') },
+    { label: 'Bisaroh & Zakat', value: r.totalBisaroh, tampil: bagianTerpilih.has('bisaroh') },
+    { label: 'Total Biaya', value: r.totalBiaya, kelas: 'total', tampil: semuaBagianBiayaTerpilih },
     {
       label: 'Laba/Rugi',
       value: r.labaRugi,
       kelas: r.labaRugi > 0 ? 'laba' : r.labaRugi < 0 ? 'rugi' : '',
+      tampil: totalanTerpilih,
     },
-    { label: 'Modal Akhir', value: r.modalAkhir, kelas: 'final' },
-  ]
+    { label: 'Modal Akhir', value: r.modalAkhir, kelas: 'final', tampil: totalanTerpilih },
+  ].filter((row) => row.tampil)
 
   return (
     <div className="laporan-page">
@@ -325,7 +331,7 @@ export default function LaporanMusimTanam() {
                 ))}
               </div>
               <p className="mt-3 border-t border-line pt-2 text-[12px] leading-5 text-muted">
-                Identitas &amp; Ringkasan Keuangan selalu ikut. Pilih preset atau centang bagian rincian yang mau dicetak.
+                Identitas selalu ikut. Baris Ringkasan mengikuti bagian yang dicentang; total hanya muncul kalau semua komponennya dicentang.
               </p>
             </div>
           </details>
@@ -383,8 +389,9 @@ export default function LaporanMusimTanam() {
           </table>
         </section>
 
-        <section className="laporan-section laporan-section--ringkasan">
-          <h2 className="laporan-section-title">Ringkasan Keuangan</h2>
+        {ringkasan.length > 0 && (
+          <section className="laporan-section laporan-section--ringkasan">
+            <h2 className="laporan-section-title">Ringkasan Keuangan</h2>
           <table className="laporan-ringkasan">
             <tbody>
               {ringkasan.map((row) => (
@@ -399,8 +406,9 @@ export default function LaporanMusimTanam() {
                 </tr>
               ))}
             </tbody>
-          </table>
-        </section>
+            </table>
+          </section>
+        )}
 
         <div className="laporan-signature">
           <p>Tuban, {tanggalPanjang(new Date())}</p>
