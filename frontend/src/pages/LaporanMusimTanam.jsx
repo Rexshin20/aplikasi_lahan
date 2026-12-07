@@ -94,7 +94,6 @@ const BAGIAN_RINCIAN = [
   { kunci: 'hasilPanen', label: 'Hasil Panen' },
 ]
 
-const BAGIAN_MODAL = ['pembiayaan']
 const BAGIAN_BIAYA = [
   'biayaAdmin',
   'ujroh',
@@ -104,14 +103,6 @@ const BAGIAN_BIAYA = [
   'operasional',
   'bisaroh',
 ]
-
-const PRESET_BAGIAN = [
-  { label: 'Hasil Akhir', keterangan: 'Kop, judul, identitas & ringkasan saja', kunci: [] },
-  { label: 'Semua', keterangan: 'Laporan lengkap', kunci: BAGIAN_RINCIAN.map((bagian) => bagian.kunci) },
-  { label: 'Modal', keterangan: 'Rincian Pembiayaan saja', kunci: BAGIAN_MODAL },
-  { label: 'Biaya', keterangan: 'Semua rincian biaya', kunci: BAGIAN_BIAYA },
-]
-const BAGIAN_SATUAN = BAGIAN_RINCIAN.filter((bagian) => !BAGIAN_MODAL.includes(bagian.kunci))
 
 function Section({ title, children, className = '' }) {
   const titleClass = yellowSectionTitles.has(title) ? 'laporan-section-title--kuning' : ''
@@ -153,9 +144,7 @@ export default function LaporanMusimTanam() {
   const [lahan, setLahan] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [bagianTerpilih, setBagianTerpilih] = useState(
-    () => new Set(BAGIAN_RINCIAN.map((bagian) => bagian.kunci)),
-  )
+  const [bagianTerpilih, setBagianTerpilih] = useState(() => new Set())
 
   function terapkanPreset(kunciTerpilih) {
     setBagianTerpilih(new Set(kunciTerpilih))
@@ -296,31 +285,24 @@ export default function LaporanMusimTanam() {
             </summary>
             <div className="absolute right-0 z-30 mt-2 w-72 max-w-[85vw] rounded-lg border border-line bg-white p-4 shadow-xl">
               <span className="mb-2 block text-[13px] font-medium text-ink">Pilih judul tampilan PDF</span>
-              <div className="space-y-1">
-                {PRESET_BAGIAN.map((preset) => (
-                  <label
-                    key={preset.label}
-                    className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-body transition-colors hover:bg-brand/5"
-                  >
-                    <input
-                      type="radio"
-                      name="bagian-pdf"
-                      checked={presetAktif(preset.kunci)}
-                      onChange={() => terapkanPreset(preset.kunci)}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#17633c]"
-                    />
-                    <span>
-                      <span className="block text-[13px] font-medium text-ink">{preset.label}</span>
-                      <span className="block text-[12px] leading-5 text-muted">{preset.keterangan}</span>
-                    </span>
-                  </label>
-                ))}
-              </div>
+              <label className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-body transition-colors hover:bg-brand/5">
+                <input
+                  type="radio"
+                  name="bagian-pdf"
+                  checked={presetAktif([])}
+                  onChange={() => terapkanPreset([])}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#17633c]"
+                />
+                <span>
+                  <span className="block text-[13px] font-medium text-ink">Hasil Akhir</span>
+                  <span className="block text-[12px] leading-5 text-muted">Kop, judul, identitas &amp; ringkasan saja</span>
+                </span>
+              </label>
               <p className="mb-1 mt-3 border-t border-line pt-3 text-[12px] font-medium uppercase tracking-wide text-muted">
                 Satu rincian
               </p>
               <div className="max-h-56 space-y-1 overflow-y-auto pr-1">
-                {BAGIAN_SATUAN.map((bagian) => (
+                {BAGIAN_RINCIAN.map((bagian) => (
                   <label
                     key={bagian.kunci}
                     className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-body transition-colors hover:bg-brand/5"
@@ -337,7 +319,7 @@ export default function LaporanMusimTanam() {
                 ))}
               </div>
               <p className="mt-3 border-t border-line pt-2 text-[12px] leading-5 text-muted">
-                Pilih satu judul. Pilihan selain Hasil Akhir dan Semua hanya menampilkan rincian yang dipilih, tanpa kop/judul/identitas/ringkasan/tanda tangan.
+                Pilih satu judul. Hasil Akhir hanya menampilkan kop, judul, identitas &amp; ringkasan. Satu rincian hanya menampilkan rincian yang dipilih, tanpa kop/judul/identitas/ringkasan/tanda tangan.
               </p>
             </div>
           </details>
