@@ -317,7 +317,7 @@ export default function LaporanMusimTanam() {
                 ))}
               </div>
               <p className="mt-3 border-t border-line pt-2 text-[12px] leading-5 text-muted">
-                Pilih satu judul. Hasil Akhir hanya menampilkan kop, judul, identitas &amp; ringkasan. Satu rincian hanya menampilkan rincian yang dipilih, tanpa kop/judul/identitas/ringkasan/tanda tangan.
+                Pilih satu judul. Hasil Akhir hanya menampilkan kop, judul, identitas, ringkasan &amp; tanda tangan. Satu rincian hanya menampilkan rincian yang dipilih, tanpa kop/judul/identitas/ringkasan/tanda tangan.
               </p>
             </div>
           </details>
@@ -336,15 +336,29 @@ export default function LaporanMusimTanam() {
         {!modeCuplikan && (
           <>
             <header className="laporan-kop">
-              <h1 className="laporan-kop-nama">{KOPERASI.nama}</h1>
-              <p className="laporan-kop-baris">{KOPERASI.ahu}</p>
-              <p className="laporan-kop-baris">
-                NIK : {KOPERASI.nik} - NIB : {KOPERASI.nib}
-              </p>
-              <p className="laporan-kop-baris">
-                Telepon : {KOPERASI.telepon}, e-mail : {KOPERASI.email}
-              </p>
-              <p className="laporan-kop-baris">{KOPERASI.alamat}</p>
+              <div className="laporan-kop-bar">
+                <img
+                  className="laporan-kop-logo"
+                  src="/images/logo-koperasi-indonesia.jpg"
+                  alt="Lambang Koperasi Indonesia"
+                />
+                <div className="laporan-kop-teks">
+                  <h1 className="laporan-kop-nama">{KOPERASI.nama}</h1>
+                  <p className="laporan-kop-baris">{KOPERASI.ahu}</p>
+                  <p className="laporan-kop-baris">
+                    NIK : {KOPERASI.nik} - NIB : {KOPERASI.nib}
+                  </p>
+                  <p className="laporan-kop-baris">
+                    Telepon : {KOPERASI.telepon}, e-mail : {KOPERASI.email}
+                  </p>
+                  <p className="laporan-kop-baris">{KOPERASI.alamat}</p>
+                </div>
+                <img
+                  className="laporan-kop-logo laporan-kop-logo--cinde"
+                  src="/images/logo-cinde.jpeg"
+                  alt="Logo Koperasi Konsumen Cinde Barokah Sejahtera"
+                />
+              </div>
             </header>
 
             <div className="laporan-title">
@@ -402,7 +416,7 @@ export default function LaporanMusimTanam() {
           </section>
         )}
 
-        {bagianTerpilih.size === BAGIAN_RINCIAN.length && (
+        {!modeCuplikan && (
           <div className="laporan-signature">
             <p>Tuban, {tanggalPanjang(new Date())}</p>
             <p>{KOPERASI.nama}</p>

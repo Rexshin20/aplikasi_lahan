@@ -23,6 +23,29 @@
   text-align: center;
 }
 
+.laporan-kop-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.laporan-kop-teks {
+  flex: 1;
+  min-width: 0;
+}
+
+.laporan-kop-logo {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.laporan-kop-logo--cinde {
+  object-fit: cover;
+  object-position: top center;
+}
+
 .laporan-kop-nama {
   margin: 0;
   font-size: 17px;
