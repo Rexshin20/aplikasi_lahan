@@ -100,7 +100,7 @@ const BAGIAN_BIAYA = BAGIAN_RINCIAN.map((bagian) => bagian.kunci).filter(
 )
 
 const PRESET_BAGIAN = [
-  { label: 'Semua', kunci: BAGIAN_RINCIAN.map((bagian) => bagian.kunci) },
+  { label: 'Hasil Akhir', kunci: BAGIAN_RINCIAN.map((bagian) => bagian.kunci) },
   { label: 'Modal saja', kunci: BAGIAN_MODAL },
   { label: 'Biaya saja', kunci: BAGIAN_BIAYA },
   { label: 'Tanpa rincian', kunci: [] },
@@ -333,7 +333,7 @@ export default function LaporanMusimTanam() {
                 ))}
               </div>
               <p className="mt-3 border-t border-line pt-2 text-[12px] leading-5 text-muted">
-                Semua = laporan lengkap. Tanpa rincian = Identitas + Ringkasan saja. Pilihan sebagian hanya menampilkan rincian bagiannya itu, tanpa kop/judul/identitas/ringkasan/tanda tangan.
+                Hasil Akhir = laporan lengkap. Tanpa rincian = Identitas + Ringkasan saja. Pilihan sebagian hanya menampilkan rincian bagiannya itu, tanpa kop/judul/identitas/ringkasan/tanda tangan.
               </p>
             </div>
           </details>
