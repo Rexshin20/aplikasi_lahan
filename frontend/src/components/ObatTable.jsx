@@ -61,7 +61,7 @@ export default function ObatTable({ items = [], loading, onEdit, onDelete }) {
                         onClick={() => onEdit?.(item)}
                         title="Ubah"
                         aria-label={`Ubah ${item.nama}`}
-                        className="flex h-11 w-11 items-center justify-center rounded-md bg-yellow-400 text-black transition-colors hover:bg-yellow-500"
+                        className="flex h-8 w-8 items-center justify-center rounded-md bg-yellow-400 text-black transition-colors hover:bg-yellow-500"
                       >
                         <Icon name="edit-2" size={16} />
                       </button>
@@ -70,7 +70,7 @@ export default function ObatTable({ items = [], loading, onEdit, onDelete }) {
                         onClick={() => onDelete?.(item)}
                         title="Hapus"
                         aria-label={`Hapus ${item.nama}`}
-                        className="flex h-11 w-11 items-center justify-center rounded-md bg-red-600 text-white transition-colors hover:bg-red-700"
+                        className="flex h-8 w-8 items-center justify-center rounded-md bg-red-600 text-white transition-colors hover:bg-red-700"
                       >
                         <Icon name="trash-2" size={16} />
                       </button>

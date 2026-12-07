@@ -177,7 +177,7 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
                       to={`/aplikasi/musim-tanam/${item.id}/laporan`}
                       aria-label="Lihat laporan"
                       title="Laporan"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-green-600 text-white transition-colors hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-green-600 text-white transition-colors hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
                       <Icon name="file-text" size={16} />
                     </Link>
@@ -186,7 +186,7 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
                       onClick={() => onEdit?.(item)}
                       aria-label="Ubah catatan"
                       title="Ubah"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-yellow-400 text-black transition-colors hover:bg-yellow-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-yellow-400 text-black transition-colors hover:bg-yellow-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
                       <Icon name="edit-2" size={16} />
                     </button>
@@ -195,7 +195,7 @@ export default function MusimTanamTable({ items = [], loading, onEdit, onDelete 
                       onClick={() => onDelete?.(item)}
                       aria-label="Hapus catatan"
                       title="Hapus"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-red-600 text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-red-600 text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
                       <Icon name="trash-2" size={16} />
                     </button>
