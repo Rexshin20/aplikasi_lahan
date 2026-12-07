@@ -106,11 +106,12 @@ const BAGIAN_BIAYA = [
 ]
 
 const PRESET_BAGIAN = [
-  { label: 'Hasil Akhir', kunci: [] },
-  { label: 'Semua', kunci: BAGIAN_RINCIAN.map((bagian) => bagian.kunci) },
-  { label: 'Modal saja', kunci: BAGIAN_MODAL },
-  { label: 'Biaya saja', kunci: BAGIAN_BIAYA },
+  { label: 'Hasil Akhir', keterangan: 'Kop, judul, identitas & ringkasan saja', kunci: [] },
+  { label: 'Semua', keterangan: 'Laporan lengkap', kunci: BAGIAN_RINCIAN.map((bagian) => bagian.kunci) },
+  { label: 'Modal', keterangan: 'Rincian Pembiayaan saja', kunci: BAGIAN_MODAL },
+  { label: 'Biaya', keterangan: 'Semua rincian biaya', kunci: BAGIAN_BIAYA },
 ]
+const BAGIAN_SATUAN = BAGIAN_RINCIAN.filter((bagian) => !BAGIAN_MODAL.includes(bagian.kunci))
 
 function Section({ title, children, className = '' }) {
   const titleClass = yellowSectionTitles.has(title) ? 'laporan-section-title--kuning' : ''
@@ -155,15 +156,6 @@ export default function LaporanMusimTanam() {
   const [bagianTerpilih, setBagianTerpilih] = useState(
     () => new Set(BAGIAN_RINCIAN.map((bagian) => bagian.kunci)),
   )
-
-  function toggleBagian(kunci, dipilih) {
-    setBagianTerpilih((state) => {
-      const berikut = new Set(state)
-      if (dipilih) berikut.add(kunci)
-      else berikut.delete(kunci)
-      return berikut
-    })
-  }
 
   function terapkanPreset(kunciTerpilih) {
     setBagianTerpilih(new Set(kunciTerpilih))
@@ -299,47 +291,53 @@ export default function LaporanMusimTanam() {
           <details className="relative">
             <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-[60px] border border-line bg-white px-5 text-[13px] font-medium text-brand transition-colors hover:bg-brand/5 [&::-webkit-details-marker]:hidden">
               <Icon name="list" size={16} />
-              Pilih Bagian ({bagianTerpilih.size}/{BAGIAN_RINCIAN.length})
+              Pilih Judul ({bagianTerpilih.size}/{BAGIAN_RINCIAN.length})
               <Icon name="chevron-down" size={14} />
             </summary>
             <div className="absolute right-0 z-30 mt-2 w-72 max-w-[85vw] rounded-lg border border-line bg-white p-4 shadow-xl">
-              <div className="mb-3">
-                <span className="mb-2 block text-[13px] font-medium text-ink">Bagian PDF</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {PRESET_BAGIAN.map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => terapkanPreset(preset.kunci)}
-                      className={`rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors ${
-                        presetAktif(preset.kunci)
-                          ? 'border-brand bg-brand text-white'
-                          : 'border-line text-body hover:border-brand hover:text-brand'
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
-                {BAGIAN_RINCIAN.map((bagian) => (
+              <span className="mb-2 block text-[13px] font-medium text-ink">Pilih judul tampilan PDF</span>
+              <div className="space-y-1">
+                {PRESET_BAGIAN.map((preset) => (
                   <label
-                    key={bagian.kunci}
-                    className="flex cursor-pointer items-center gap-2 text-[13px] text-body"
+                    key={preset.label}
+                    className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-body transition-colors hover:bg-brand/5"
                   >
                     <input
-                      type="checkbox"
-                      checked={bagianTerpilih.has(bagian.kunci)}
-                      onChange={(event) => toggleBagian(bagian.kunci, event.target.checked)}
-                      className="h-4 w-4 accent-[#17633c]"
+                      type="radio"
+                      name="bagian-pdf"
+                      checked={presetAktif(preset.kunci)}
+                      onChange={() => terapkanPreset(preset.kunci)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#17633c]"
+                    />
+                    <span>
+                      <span className="block text-[13px] font-medium text-ink">{preset.label}</span>
+                      <span className="block text-[12px] leading-5 text-muted">{preset.keterangan}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <p className="mb-1 mt-3 border-t border-line pt-3 text-[12px] font-medium uppercase tracking-wide text-muted">
+                Satu rincian
+              </p>
+              <div className="max-h-56 space-y-1 overflow-y-auto pr-1">
+                {BAGIAN_SATUAN.map((bagian) => (
+                  <label
+                    key={bagian.kunci}
+                    className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-body transition-colors hover:bg-brand/5"
+                  >
+                    <input
+                      type="radio"
+                      name="bagian-pdf"
+                      checked={presetAktif([bagian.kunci])}
+                      onChange={() => terapkanPreset([bagian.kunci])}
+                      className="h-4 w-4 shrink-0 accent-[#17633c]"
                     />
                     {bagian.label}
                   </label>
                 ))}
               </div>
               <p className="mt-3 border-t border-line pt-2 text-[12px] leading-5 text-muted">
-                Hasil Akhir = kop, judul, Identitas, dan Ringkasan saja. Semua = laporan lengkap. Pilihan sebagian hanya menampilkan rincian bagiannya itu, tanpa kop/judul/identitas/ringkasan/tanda tangan.
+                Pilih satu judul. Pilihan selain Hasil Akhir dan Semua hanya menampilkan rincian yang dipilih, tanpa kop/judul/identitas/ringkasan/tanda tangan.
               </p>
             </div>
           </details>
