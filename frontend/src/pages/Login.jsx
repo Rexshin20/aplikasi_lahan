@@ -26,7 +26,7 @@ export default function Login() {
       const backendMati = err instanceof TypeError || /fetch|network/i.test(err.message || '')
       setError(
         backendMati
-          ? 'Tidak dapat terhubung ke server. Pastikan backend sudah berjalan (npm run dev).'
+          ? 'Tidak dapat terhubung ke server. Silakan coba lagi beberapa saat.'
           : err.message || 'Nama pengguna atau kata sandi salah.',
       )
     } finally {
@@ -134,16 +134,6 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="mt-6 rounded-md border border-line bg-canvas px-3 py-2.5 text-[13px] text-body">
-            <p className="flex items-center gap-1.5 font-medium text-ink">
-              <Icon name="info" size={14} />
-              Akun demo
-            </p>
-            <p className="mt-1">
-              Nama pengguna <span className="font-medium text-ink">admin</span> · Kata sandi{' '}
-              <span className="font-medium text-ink">admin123</span>
-            </p>
-          </div>
         </div>
 
         <p className="mt-6 text-center text-[12px] text-muted">
