@@ -23,7 +23,7 @@ const menu = [
           { label: 'Input Lahan', to: '/lahan/input' },
         ],
       },
-      { label: 'Master Jenis Tanaman', icon: 'tag', to: '/lahan/komoditas' },
+      { label: 'Jenis Tanaman', icon: 'tag', to: '/lahan/komoditas' },
       {
         label: 'Obat/Saprotan',
         icon: 'package',
