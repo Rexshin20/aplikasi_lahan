@@ -70,7 +70,7 @@ function ReportTable({ columns, rows, footer, empty = 'Tidak ada data.' }) {
 }
 
 const yellowSectionTitles = new Set([
-  'Pembiayaan',
+  'Modal',
   'Biaya Admin',
   'Ujroh & Pelunasan',
   'Biaya Pekerja',
@@ -80,7 +80,7 @@ const yellowSectionTitles = new Set([
 ])
 
 const BAGIAN_RINCIAN = [
-  { kunci: 'pembiayaan', label: 'Pembiayaan' },
+  { kunci: 'pembiayaan', label: 'Modal' },
   { kunci: 'biayaAdmin', label: 'Biaya Admin' },
   { kunci: 'ujrohPelunasan', label: 'Ujroh & Pelunasan' },
   { kunci: 'sisaUang', label: 'Sisa Uang di Tabungan' },
@@ -236,7 +236,7 @@ export default function LaporanMusimTanam() {
     bagianTerpilih.size > 0 && bagianTerpilih.size < BAGIAN_RINCIAN.length
 
   const ringkasan = [
-    { label: 'Pembiayaan', value: r.totalPembiayaan, tampil: bagianTerpilih.has('pembiayaan') },
+    { label: 'Modal', value: r.totalPembiayaan, tampil: bagianTerpilih.has('pembiayaan') },
     { label: 'Hasil Panen', value: r.totalHasilPanen, tampil: bagianTerpilih.has('hasilPanen') },
     { label: 'Total Modal', value: r.totalModal, kelas: 'total', tampil: totalModalTerpilih },
     { label: 'Biaya Admin', value: r.totalAdmin, tampil: bagianTerpilih.has('biayaAdmin') },
@@ -429,7 +429,7 @@ export default function LaporanMusimTanam() {
         {adaRincian && bagianTerpilih.size > 0 && (
           <div className="laporan-detail">
             {bagianTerpilih.has('pembiayaan') && item.modals?.length > 0 && (
-              <Section title="Pembiayaan">
+              <Section title="Modal">
                 <RincianTable rows={item.modals} label="Rincian" />
               </Section>
             )}

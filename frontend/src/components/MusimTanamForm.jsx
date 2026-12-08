@@ -248,7 +248,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
       bisarohZakat: validatedRows(bisarohZakat),
     }
     const groupLabels = {
-      modals: 'Pembiayaan',
+      modals: 'Modal',
       biayaAdmin: 'Biaya Admin',
       biayaSewaLahan: 'Biaya Sewa Lahan',
       pekerja: 'Biaya Pekerja',
@@ -412,17 +412,17 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
 
       <section className="mt-7 border-t border-line pt-6">
         <h5 className="text-[16px] font-medium text-ink">Modal</h5>
-        <p className="mt-1 text-[13px] text-body">Catat pembiayaan dan hasil panen. Total modal dihitung dari pembiayaan + hasil panen.</p>
+        <p className="mt-1 text-[13px] text-body">Catat modal dan hasil panen. Total modal dihitung dari keduanya.</p>
       </section>
 
       <RincianBiayaForm
-        label="Pembiayaan"
-        description="Catat pembiayaan modal. Bisa lebih dari satu baris, misalnya modal kantor sendiri atau kantor pusat."
-        totalLabel="Total pembiayaan"
+        label="Modal"
+        description="Catat modal. Bisa lebih dari satu baris, misalnya modal kantor sendiri atau kantor pusat."
+        totalLabel="Total modal"
         rows={modals}
         onChange={setModals}
-        addLabel="Tambah Pembiayaan"
-        emptyText="Belum ada pembiayaan. Klik Tambah Pembiayaan untuk mencatat modal kantor sendiri, kantor pusat, atau sumber lain."
+        addLabel="Tambah Modal"
+        emptyText="Belum ada modal. Klik Tambah Modal untuk mencatat modal kantor sendiri, kantor pusat, atau sumber lain."
         placeholder="Contoh: Kantor pusat"
       />
 
@@ -445,7 +445,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
       />
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-[#fcfdff] px-4 py-3">
-        <span className="text-[13px] font-medium text-ink">Total Modal (Pembiayaan + Hasil Panen)</span>
+        <span className="text-[13px] font-medium text-ink">Total Modal (Modal + Hasil Panen)</span>
         <span className="text-[13px] font-medium text-ink">{rupiah(totalModal)}</span>
       </div>
 
@@ -513,7 +513,7 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
 
       <div className="mt-6 rounded-md border border-line bg-[#f6f8fb] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[13px] text-body">Total Modal (Pembiayaan + Hasil Panen)</span>
+          <span className="text-[13px] text-body">Total Modal (Modal + Hasil Panen)</span>
           <span className="text-[13px] font-medium text-ink">{rupiah(totalModal)}</span>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">

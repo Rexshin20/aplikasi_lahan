@@ -32,7 +32,7 @@ export function jumlahSaprotan(rows = []) {
 }
 
 /**
- * Total Modal = Pembiayaan + Hasil Panen
+ * Total Modal = Modal + Hasil Panen
  * Laba/Rugi = Hasil Panen - Total Biaya
  * Modal Akhir = Total Modal - Total Biaya
  */
