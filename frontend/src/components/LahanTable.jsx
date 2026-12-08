@@ -32,7 +32,7 @@ export default function LahanTable({ items = [], loading, onEdit, onDelete }) {
           <thead className="bg-[#f6f8fb] text-[12px] uppercase tracking-wide text-muted">
             <tr>
               <th className="px-6 py-3 font-medium">Nama Lahan</th>
-              <th className="px-4 py-3 font-medium">Komoditas</th>
+              <th className="px-4 py-3 font-medium">Jenis Tanaman</th>
               <th className="px-4 py-3 font-medium">Pengelola</th>
               <th className="px-4 py-3 font-medium">Lokasi Lahan</th>
               <th className="px-4 py-3 font-medium">Pemilik Lahan</th>

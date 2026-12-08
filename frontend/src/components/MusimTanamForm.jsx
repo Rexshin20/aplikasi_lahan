@@ -336,9 +336,9 @@ export default function MusimTanamForm({ lahanOptions = [], obatOptions = [], it
               ))}
             </select>
             <span className="mt-2 block text-[12px] text-muted">
-              Komoditas lahannya belum ada atau mau tambah jenis tanaman?{' '}
+              Jenis tanaman lahannya belum ada atau mau tambah?{' '}
               <Link to="/lahan/komoditas" className="font-medium text-brand hover:underline">
-                Atur di Master Komoditas
+                Atur di Master Jenis Tanaman
               </Link>
             </span>
           </>

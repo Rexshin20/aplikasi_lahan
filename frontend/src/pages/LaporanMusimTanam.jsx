@@ -379,7 +379,7 @@ export default function LaporanMusimTanam() {
                 ['Lokasi lahan', lahan?.lokasi || '-'],
                 ['Pemilik lahan', lahan?.pemilik || '-'],
                 ['Luas lahan (ha)', lahan?.luas || '-'],
-                ['Komoditas', lahan?.komoditas || item.komoditas || '-'],
+                ['Jenis Tanaman', lahan?.komoditas || item.komoditas || '-'],
                 ['Tanggal mulai tanam', tanggalPanjang(item.tanggalMulai, { kapital: true })],
                 ['Tanggal panen', tanggalPanjang(item.tanggalPanen, { kapital: true })],
                 ['Periode/tahun', item.periode || '-'],

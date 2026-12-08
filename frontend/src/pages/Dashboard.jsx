@@ -100,7 +100,7 @@ export default function Dashboard() {
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <QuickLink to="/lahan/view" icon="map-pin" title="Data Lahan" description="Lihat dan kelola lahan" />
-                <QuickLink to="/lahan/komoditas" icon="feather" title="Komoditas" description="Atur jenis tanaman" />
+                <QuickLink to="/lahan/komoditas" icon="feather" title="Jenis Tanaman" description="Atur daftar tanaman" />
                 <QuickLink to="/aplikasi/musim-tanam" icon="calendar" title="Musim Tanam" description="Catat proses budidaya" />
                 <QuickLink to="/obat/view" icon="package" title="Obat & Saprotan" description="Kelola kebutuhan tanam" />
               </div>
@@ -110,7 +110,7 @@ export default function Dashboard() {
               <div className="relative z-10 max-w-sm">
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-[#d7f3df]"><Icon name="sun" size={14} /> Mulai dari data yang rapi</span>
                 <h2 className="mt-5 text-2xl font-semibold leading-snug">Catat setiap musim, tumbuhkan hasil terbaik.</h2>
-                <p className="mt-3 text-sm leading-6 text-white/75">Simpan informasi lahan, komoditas, dan kebutuhan tanam dalam satu tempat.</p>
+                <p className="mt-3 text-sm leading-6 text-white/75">Simpan informasi lahan, jenis tanaman, dan kebutuhan tanam dalam satu tempat.</p>
                 <Link to="/lahan/input" className="mt-6 inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-[#174c37] transition hover:bg-[#eaf5ed]">
                   Tambah data lahan <Icon name="arrow-right" size={16} />
                 </Link>

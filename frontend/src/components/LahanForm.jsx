@@ -47,7 +47,7 @@ export default function LahanForm({ initial, komoditasOptions = [], onSubmit, sa
       change('komoditasId', value)
       return
     }
-    const nama = window.prompt('Nama komoditas baru (misalnya: Kedelai)')
+    const nama = window.prompt('Nama jenis tanaman baru (misalnya: Kedelai)')
     if (!nama?.trim()) return
     try {
       const baru = await api.createKomoditas({ nama: nama.trim() })
@@ -57,7 +57,7 @@ export default function LahanForm({ initial, komoditasOptions = [], onSubmit, sa
       change('komoditasId', String(baru.id))
       setError('')
     } catch (err) {
-      setError(err.message || 'Gagal menambah komoditas.')
+      setError(err.message || 'Gagal menambah jenis tanaman.')
     }
   }
 
@@ -135,15 +135,15 @@ export default function LahanForm({ initial, komoditasOptions = [], onSubmit, sa
             placeholder="Contoh: 2,5 hektar"
           />
         </Field>
-        <Field label="Komoditas">
+        <Field label="Jenis Tanaman">
           <select
             className={inputClass}
             value={form.komoditasId || ''}
             onChange={(event) => changeKomoditas(event.target.value)}
           >
-            <option value="">-- Pilih Komoditas --</option>
+            <option value="">-- Pilih Jenis Tanaman --</option>
             {opsiKomoditas.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}
-            <option value="__baru">+ Tambah komoditas baru...</option>
+            <option value="__baru">+ Tambah jenis tanaman baru...</option>
           </select>
         </Field>
       </div>
