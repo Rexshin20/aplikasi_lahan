@@ -83,7 +83,6 @@ const BAGIAN_RINCIAN = [
   { kunci: 'pembiayaan', label: 'Modal' },
   { kunci: 'biayaAdmin', label: 'Biaya Admin' },
   { kunci: 'ujrohPelunasan', label: 'Ujroh & Pelunasan' },
-  { kunci: 'sisaUang', label: 'Sisa Uang di Tabungan' },
   { kunci: 'pekerja', label: 'Biaya Pekerja' },
   { kunci: 'saprotan', label: 'Biaya Saprotan' },
   { kunci: 'operasional', label: 'Biaya Operasional' },
@@ -216,7 +215,6 @@ export default function LaporanMusimTanam() {
     item.biayaOperasional,
     item.biayaSaprotan,
     item.pekerja,
-    item.sisaUangDitabungan,
     item.biayaAdmin,
     item.ujroh,
     item.pelunasan,
@@ -446,11 +444,6 @@ export default function LaporanMusimTanam() {
               </Section>
             )}
 
-            {bagianTerpilih.has('sisaUang') && item.sisaUangDitabungan?.length > 0 && (
-              <Section title="Sisa Uang di Tabungan">
-                <RincianTable rows={item.sisaUangDitabungan} label="Rincian" />
-              </Section>
-            )}
 
             {bagianTerpilih.has('pekerja') && item.pekerja?.length > 0 && (
               <Section title="Biaya Pekerja">
