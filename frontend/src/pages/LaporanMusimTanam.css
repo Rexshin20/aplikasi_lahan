@@ -294,7 +294,7 @@
   .laporan-sheet {
     width: auto;
     min-height: 0;
-    margin: -4mm 0 0;
+    margin: 0;
     padding: 0;
     box-shadow: none;
   }
