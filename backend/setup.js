@@ -21,14 +21,31 @@ const config = {
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
+  database: dbName,
+  connectTimeout: Number(process.env.DB_CONNECT_TIMEOUT || 10000),
   multipleStatements: true,
 }
 
-const admin = await mysql.createConnection(config)
-await admin.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``)
-await admin.end()
+if (process.env.DB_CREATE_DATABASE === 'false') {
+  try {
+    const connection = await mysql.createConnection(config)
+    await connection.query('SELECT 1')
+    await connection.end()
+  } catch {
+    throw new Error(
+      `Database "${dbName}" belum bisa diakses. Buat database dan user lewat cPanel > MySQL Database Wizard, lalu hubungkan user ke database dengan ALL PRIVILEGES.`,
+    )
+  }
+} else {
+  const admin = await mysql.createConnection({ ...config, database: undefined })
+  try {
+    await admin.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``)
+  } finally {
+    await admin.end()
+  }
+}
 
-const connection = await mysql.createConnection({ ...config, database: dbName })
+const connection = await mysql.createConnection(config)
 const schema = await readFile(join(folder, 'schema.sql'), 'utf8')
 await connection.query(schema)
 await connection.end()

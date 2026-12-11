@@ -22,11 +22,11 @@ export async function seed({ log = true } = {}) {
     throw new Error('Isi backend/.env dari .env.example sebelum menjalankan seed.')
   }
 
-  const password = await bcrypt.hash('admin123', 10)
+  const password = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'admin123', 10)
 
   await query(
     `INSERT INTO users (username, password, name) VALUES (?, ?, ?)
-     ON DUPLICATE KEY UPDATE password = VALUES(password), name = VALUES(name)`,
+     ON DUPLICATE KEY UPDATE name = VALUES(name)`,
     ['admin', password, 'Admin Koperasi'],
   )
 
