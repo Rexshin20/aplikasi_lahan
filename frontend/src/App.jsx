@@ -6,7 +6,7 @@ import InputLahan from './pages/InputLahan.jsx'
 import MusimTanam from './pages/MusimTanam.jsx'
 import LaporanMusimTanam from './pages/LaporanMusimTanam.jsx'
 import ViewObat from './pages/ViewObat.jsx'
-import InputObat from './pages/InputObat.jsx
+import InputObat from './pages/InputObat.jsx'
 import MasterKomoditas from './pages/MasterKomoditas.jsx'
 
 function Protected({ children }) {
