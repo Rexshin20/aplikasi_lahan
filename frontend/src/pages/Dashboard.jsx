@@ -92,7 +92,7 @@ export default function Dashboard() {
             <SummaryCard icon="package" label="Obat & Saprotan" value={angka(counts.obat)} detail="Jenis persediaan terdata" tone="bg-[#fff4e5] text-warning" />
           </section>
 
-          <section className="mt-8 grid gap-6 xl:grid-cols-[1.35fr_1fr]">
+          <section className="mt-8">
             <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
               <div className="mb-5">
                 <h2 className="text-lg font-semibold text-ink">Akses cepat</h2>
@@ -104,19 +104,6 @@ export default function Dashboard() {
                 <QuickLink to="/aplikasi/musim-tanam" icon="calendar" title="Musim Tanam" description="Catat proses budidaya" />
                 <QuickLink to="/obat/view" icon="package" title="Obat & Saprotan" description="Kelola kebutuhan tanam" />
               </div>
-            </div>
-
-            <div className="relative overflow-hidden rounded-2xl bg-[#174c37] p-6 text-white shadow-sm sm:p-7">
-              <div className="relative z-10 max-w-sm">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-[#d7f3df]"><Icon name="sun" size={14} /> Mulai dari data yang rapi</span>
-                <h2 className="mt-5 text-2xl font-semibold leading-snug">Catat setiap musim, tumbuhkan hasil terbaik.</h2>
-                <p className="mt-3 text-sm leading-6 text-white/75">Simpan informasi lahan, jenis tanaman, dan kebutuhan tanam dalam satu tempat.</p>
-                <Link to="/lahan/input" className="mt-6 inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-[#174c37] transition hover:bg-[#eaf5ed]">
-                  Tambah data lahan <Icon name="arrow-right" size={16} />
-                </Link>
-              </div>
-              <div className="pointer-events-none absolute -bottom-20 -right-12 h-64 w-64 rounded-full border-[32px] border-white/5" />
-              <div className="pointer-events-none absolute -bottom-14 -right-5 h-44 w-44 rounded-full border border-white/10" />
             </div>
           </section>
           <section className="mt-6 rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6" aria-label="Catatan musim tanam terbaru">
