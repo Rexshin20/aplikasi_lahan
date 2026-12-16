@@ -1,0 +1,192 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #e9edf2;
+  color: #111;
+  font-family: Calibri, Carlito, "Segoe UI", sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+a { color: inherit; }
+
+.laporan-page {
+  min-height: 100vh;
+  overflow-x: auto;
+  background: #e9edf2;
+}
+
+.laporan-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid #e4e7ec;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 1px 8px rgba(16, 24, 40, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+.laporan-toolbar-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.tombol {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 60px;
+  border: 1px solid transparent;
+  background: #24834f;
+  color: #fff;
+  font-size: 13px;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tombol:hover { background: #1b653d; text-decoration: none; }
+.tombol.outline { background: #fff; border-color: #e9ecef; color: #24834f; }
+.tombol.outline:hover { background: #f2faf5; }
+
+.toolbar-info { flex: 1; min-width: 200px; }
+.toolbar-info .judul { font-size: 14px; font-weight: 500; color: #1c2d41; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toolbar-info .ket { font-size: 12px; color: #667085; }
+
+.pilih-judul { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #1c2d41; }
+.pilih-judul select {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 60px;
+  border: 1px solid #e9ecef;
+  background: #fff;
+  color: #24834f;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  max-width: 340px;
+}
+.pilih-judul select:focus { border-color: #24834f; box-shadow: 0 0 0 3px rgba(36, 131, 79, .18); }
+
+/* Lembar A4 */
+.laporan-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 12px auto 24px;
+  padding: 13mm 12mm 16mm;
+  background: #fff;
+  color: #111;
+  font-family: Calibri, Carlito, "Segoe UI", sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+  box-shadow: 0 8px 30px rgba(16, 24, 40, 0.18);
+}
+
+/* Kop */
+.laporan-kop {
+  padding-bottom: 7px;
+  border-bottom: 3px double #1b5e20;
+  text-align: center;
+}
+.laporan-kop-bar { display: flex; align-items: center; gap: 14px; }
+.laporan-kop-teks { flex: 1; min-width: 0; }
+.laporan-kop-logo { width: 66px; height: 66px; flex-shrink: 0; object-fit: contain; }
+.laporan-kop-logo--cinde { object-fit: cover; object-position: top center; }
+.laporan-kop-nama { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; line-height: 1.15; }
+.laporan-kop-baris { margin: 0; font-size: 9.5px; line-height: 1.28; }
+.laporan-kop-baris--tebal { font-weight: 700; }
+.laporan-kop-baris--miring { font-style: italic; }
+
+/* Judul */
+.laporan-title {
+  margin: 12px 0 10px;
+  padding: 5px 10px;
+  border: 1px solid #1b5e20;
+  background: #1b5e20;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Section */
+.laporan-section { margin-top: 12px; }
+.laporan-section-title {
+  margin: 0 0 5px;
+  padding: 4px 8px;
+  border: 1px solid #1b5e20;
+  background: #2e7d32;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+}
+.laporan-section-title--kuning {
+  border-color: #d7ad19;
+  background: #f5cf3a;
+  color: #111;
+  text-align: center;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Identitas */
+.laporan-identitas { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.laporan-identitas th, .laporan-identitas td { padding: 2.5px 6px; vertical-align: top; font-size: 10.5px; }
+.laporan-identitas th { width: 30%; font-weight: 600; text-align: left; }
+.laporan-identitas td.laporan-identitas-colon { width: 3%; text-align: center; }
+.laporan-identitas td:last-child { width: 67%; }
+.laporan-section--identitas .laporan-identitas th,
+.laporan-section--identitas .laporan-identitas td.laporan-identitas-colon { font-weight: 700; }
+.laporan-section--identitas .laporan-identitas td:last-child { font-size: 11px; font-weight: 700; text-transform: uppercase; }
+
+/* Tabel rincian */
+.laporan-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+.laporan-table th, .laporan-table td { padding: 3px 5px; border: 1px solid #2f2f2f; vertical-align: top; }
+.laporan-table thead th { background: #c7e0a7; color: #183d18; font-weight: 700; text-align: center; }
+.laporan-table tbody tr:nth-child(even) { background: #f7fbf1; }
+.laporan-table tfoot td { background: #e4efd7; font-weight: 700; text-align: right; }
+.laporan-table .laporan-empty { padding: 8px; color: #555; font-style: italic; text-align: center; }
+
+/* Ringkasan */
+.laporan-ringkasan { width: 100%; border-collapse: collapse; }
+.laporan-ringkasan td { padding: 3px 7px; border-bottom: 1px solid #d5dce5; font-size: 11px; font-weight: 700; }
+.laporan-ringkasan .nominal { width: 28%; padding-right: 7px; padding-left: 0; text-align: right; white-space: nowrap; }
+.laporan-ringkasan-nominal-inner { display: inline-flex; align-items: center; gap: 8px; }
+.laporan-ringkasan-rupiah { display: inline-block; width: 22px; text-align: left; }
+.laporan-ringkasan-angka { display: inline-block; min-width: 92px; text-align: right; white-space: nowrap; }
+.laporan-ringkasan tr.total td { background: #c7e0a7; color: #183d18; font-weight: 700; border-bottom: 15px solid #fff; }
+.laporan-ringkasan tr.laba td { background: #e3f2e1; color: #14532d; }
+.laporan-ringkasan tr.rugi td { background: #fde8e8; color: #7f1d1d; }
+.laporan-ringkasan tr.final td { background: #1b5e20; color: #fff; font-weight: 700; }
+.laporan-ringkasan tr.final .laporan-ringkasan-nominal-inner { color: #fff; }
+
+/* Tanda tangan */
+.laporan-signature { margin-top: 26px; margin-left: auto; width: 58%; font-size: 10.5px; text-align: center; }
+.laporan-signature p { margin: 0; }
+.laporan-signature-space { height: 48px; }
+.laporan-signature-name { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+@page { size: A4; margin: 10mm 11mm; }
+
+@media print {
+  .laporan-page { overflow: visible; background: #fff; }
+  .laporan-sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+  .laporan-toolbar, .no-print { display: none !important; }
+  .laporan-table thead { display: table-header-group; }
+  .laporan-section-title { break-after: avoid; page-break-after: avoid; }
+  .laporan-table tr, .laporan-signature, .laporan-ringkasan tr { break-inside: avoid; page-break-inside: avoid; }
+  .laporan-section--ringkasan, .laporan-section--first { break-inside: avoid; page-break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

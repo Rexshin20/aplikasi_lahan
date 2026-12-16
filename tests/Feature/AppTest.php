@@ -1,0 +1,177 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Komoditas;
+use App\Models\Lahan;
+use App\Models\MusimTanam;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AppTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(): User
+    {
+        return User::create(['username' => 'admin', 'password' => 'admin123', 'name' => 'Admin Koperasi']);
+    }
+
+    private function contohMusim(User $user): array
+    {
+        $komoditas = Komoditas::create(['nama' => 'Padi']);
+        $lahan = Lahan::create([
+            'nama' => 'Sawah Utara', 'pengelola' => 'Ahmad Suryana', 'lokasi' => 'Tuban',
+            'pemilik' => 'Pak Amin', 'luas' => '2 hektar', 'komoditas_id' => $komoditas->id,
+        ]);
+
+        $response = $this->actingAs($user)->post('/aplikasi/musim-tanam', [
+            'lahanId' => $lahan->id,
+            'musim' => 1,
+            'tahun' => 2026,
+            'tanggalMulai' => '2026-01-05',
+            'tanggalPanen' => '2026-04-20',
+            'biayaSewaLahan' => '50000',
+            'sisaUangDitabungan' => '15000',
+            'hasilPanen' => '2000000',
+            'modals' => [
+                ['tanggal' => '2026-01-10', 'rincian' => 'Pencairan kantor pusat', 'nominal' => '450000'],
+            ],
+            'biayaAdmin' => [
+                ['tanggal' => '2026-01-04', 'rincian' => 'Administrasi', 'nominal' => '25000'],
+            ],
+            'ujrohPelunasan' => [
+                ['tanggal' => '2026-01-06', 'rincian' => 'Jasa penggarap', 'nominal' => '150000'],
+            ],
+            'pekerja' => [
+                ['tanggal' => '2026-01-08', 'kegiatan' => 'Bajak sawah', 'jumlahTenagaKerja' => '4', 'upahPekerja' => '100000'],
+            ],
+            'biayaSaprotan' => [
+                ['tanggal' => '2026-01-15', 'namaObatAlat' => 'Insektisida', 'jumlah' => '2', 'harga' => '85000', 'keterangan' => '', 'toko' => ''],
+            ],
+            'biayaOperasional' => [],
+            'bisarohZakat' => [],
+        ]);
+
+        return [$lahan, $response];
+    }
+
+    public function test_halaman_login_tampil(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('Masuk');
+    }
+
+    public function test_halaman_butuh_login(): void
+    {
+        $this->get('/dashboard')->assertRedirect('/login');
+    }
+
+    public function test_login_berhasil(): void
+    {
+        $this->admin();
+
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin123'])
+            ->assertRedirect('/dashboard');
+
+        $this->assertAuthenticated();
+    }
+
+    public function test_login_salah_ditolak(): void
+    {
+        $this->admin();
+
+        $this->post('/login', ['username' => 'admin', 'password' => 'salah'])
+            ->assertSessionHasErrors('login');
+
+        $this->assertGuest();
+    }
+
+    public function test_halaman_utama_tampil(): void
+    {
+        $user = $this->admin();
+
+        foreach ([
+            '/dashboard', '/lahan', '/lahan/create', '/lahan/komoditas',
+            '/obat', '/obat/create', '/aplikasi/musim-tanam', '/aplikasi/musim-tanam/create',
+        ] as $url) {
+            $this->actingAs($user)->get($url)->assertOk();
+        }
+    }
+
+    public function test_simpan_musim_tanam_dan_hitung_ringkasan(): void
+    {
+        $user = $this->admin();
+        [$lahan, $response] = $this->contohMusim($user);
+
+        $response->assertRedirect('/aplikasi/musim-tanam')->assertSessionHasNoErrors();
+
+        $musim = MusimTanam::with('rincian')->first();
+        $this->assertSame('1/2026', $musim->periode);
+        $this->assertCount(5, $musim->rincian);
+
+        $r = $musim->ringkasan();
+        $this->assertEquals(2450000, $r['totalModal']);
+        $this->assertEquals(795000, $r['totalBiaya']);
+        $this->assertEquals(1205000, $r['labaRugi']);
+        $this->assertEquals(1655000, $r['modalAkhir']);
+    }
+
+    public function test_tanggal_panen_boleh_kosong(): void
+    {
+        $user = $this->admin();
+        $komoditas = Komoditas::create(['nama' => 'Padi']);
+        $lahan = Lahan::create([
+            'nama' => 'Sawah Utara', 'pengelola' => 'Ahmad', 'lokasi' => 'Tuban',
+            'pemilik' => 'Pak Amin', 'luas' => '2 hektar', 'komoditas_id' => $komoditas->id,
+        ]);
+
+        $this->actingAs($user)->post('/aplikasi/musim-tanam', [
+            'lahanId' => $lahan->id,
+            'musim' => 2,
+            'tahun' => 2026,
+            'tanggalMulai' => '2026-05-02',
+            'tanggalPanen' => '',
+        ])->assertRedirect('/aplikasi/musim-tanam')->assertSessionHasNoErrors();
+
+        $this->assertNull(MusimTanam::first()->tanggal_panen);
+    }
+
+    public function test_periode_dobel_ditolak(): void
+    {
+        $user = $this->admin();
+        [$lahan] = $this->contohMusim($user);
+
+        $this->actingAs($user)->post('/aplikasi/musim-tanam', [
+            'lahanId' => $lahan->id,
+            'musim' => 1,
+            'tahun' => 2026,
+            'tanggalMulai' => '2026-02-05',
+            'tanggalPanen' => '2026-05-20',
+        ])->assertSessionHasErrors('periode');
+    }
+
+    public function test_lahan_dengan_musim_tidak_bisa_dihapus(): void
+    {
+        $user = $this->admin();
+        [$lahan] = $this->contohMusim($user);
+
+        $this->actingAs($user)->delete("/lahan/{$lahan->id}")->assertSessionHas('gagal');
+        $this->assertDatabaseHas('lahan', ['id' => $lahan->id]);
+    }
+
+    public function test_halaman_laporan_tampil(): void
+    {
+        $user = $this->admin();
+        $this->contohMusim($user);
+        $musim = MusimTanam::first();
+
+        $this->actingAs($user)->get("/aplikasi/musim-tanam/{$musim->id}/laporan")
+            ->assertOk()
+            ->assertSee('Ringkasan Keuangan');
+
+        $this->actingAs($user)->get("/aplikasi/musim-tanam/{$musim->id}/laporan?judul=pembiayaan")
+            ->assertOk()
+            ->assertSee('Pencairan kantor pusat');
+    }
+}

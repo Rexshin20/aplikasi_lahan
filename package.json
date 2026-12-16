@@ -1,11 +1,12 @@
 {
-  "name": "aplikasi-lahan",
-  "private": true,
-  "version": "0.1.0",
-  "type": "module",
-  "scripts": {
-    "dev": "node scripts/dev.js",
-    "setup:db": "npm --prefix backend run setup",
-    "install:all": "npm --prefix backend install && npm --prefix frontend install"
-  }
+    "private": true,
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build"
+    },
+    "devDependencies": {
+        "axios": "^1.1.2",
+        "laravel-vite-plugin": "^0.7.2",
+        "vite": "^4.0.0"
+    }
 }
