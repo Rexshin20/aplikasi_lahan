@@ -1,7 +1,7 @@
 import 'dotenv/config'
 import { pathToFileURL } from 'node:url'
 import bcrypt from 'bcryptjs'
-import { isDbConfigured, query } from './db.js'
+import { ensureDatabaseReady, isDbConfigured, query } from './db.js'
 
 const stats = [
   ['clients', '236', '+18,33%'],
@@ -18,8 +18,9 @@ const leaders = [
 ]
 
 export async function seed({ log = true } = {}) {
-  if (!isDbConfigured) {
-    throw new Error('Isi backend/.env dari .env.example sebelum menjalankan seed.')
+  const siap = await ensureDatabaseReady()
+  if (!siap || !isDbConfigured) {
+    throw new Error('Database belum tersedia. Cek DB_HOST, DB_USER, DB_PASSWORD, dan DB_NAME di backend/.env.')
   }
 
   const password = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'admin123', 10)
