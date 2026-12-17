@@ -246,6 +246,7 @@ class AppTest extends TestCase
         file_put_contents($tmp, $isi);
         $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($tmp);
         $this->assertSame('RINGKASAN KEUANGAN', $spreadsheet->getActiveSheet()->getCell('A18')->getValue());
+        $this->assertCount(2, $spreadsheet->getActiveSheet()->getDrawingCollection());
         unlink($tmp);
     }
 
@@ -258,7 +259,8 @@ class AppTest extends TestCase
 
         $sheet = LaporanExcel::buat($musim, 'hasilAkhir', LaporanController::SECTIONS)->getActiveSheet();
 
-        $this->assertStringContainsString('KOPERASI KONSUMEN CINDE BAROKAH SEJAHTERA', (string) $sheet->getCell('A1')->getValue());
+        $this->assertStringContainsString('KOPERASI KONSUMEN CINDE BAROKAH SEJAHTERA', (string) $sheet->getCell('B1')->getValue());
+        $this->assertCount(2, $sheet->getDrawingCollection());
         $this->assertStringContainsString('Laporan Usaha Tani', (string) $sheet->getCell('A7')->getValue());
         $this->assertSame('IDENTITAS USAHA TANI', $sheet->getCell('A8')->getValue());
         $this->assertSame('RINGKASAN KEUANGAN', $sheet->getCell('A18')->getValue());

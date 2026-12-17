@@ -7,6 +7,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
@@ -97,10 +98,12 @@ class LaporanExcel
     private static function tulisKop(Worksheet $sheet, string $akhir): int
     {
         $k = self::KOPERASI;
+        $teksAwal = 'B';
+        $teksAkhir = 'F';
 
-        $sheet->mergeCells("A1:{$akhir}1");
-        $sheet->setCellValue('A1', $k['nama']);
-        $sheet->getStyle("A1:{$akhir}1")->applyFromArray([
+        $sheet->mergeCells("{$teksAwal}1:{$teksAkhir}1");
+        $sheet->setCellValue('B1', $k['nama']);
+        $sheet->getStyle("{$teksAwal}1:{$teksAkhir}1")->applyFromArray([
             'font' => ['bold' => true, 'size' => 14],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
         ]);
@@ -114,8 +117,8 @@ class LaporanExcel
 
         $nomor = 2;
         foreach ($baris as [$teks, $tebal]) {
-            $sheet->mergeCells("A{$nomor}:{$akhir}{$nomor}");
-            $sheet->setCellValue("A{$nomor}", $teks);
+            $sheet->mergeCells("{$teksAwal}{$nomor}:{$teksAkhir}{$nomor}");
+            $sheet->setCellValue("{$teksAwal}{$nomor}", $teks);
             $style = [
                 'font' => ['bold' => $tebal, 'size' => 9],
                 'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
@@ -123,14 +126,68 @@ class LaporanExcel
             if ($teks === $k['alamat']) {
                 $style['font']['italic'] = true;
             }
-            $sheet->getStyle("A{$nomor}:{$akhir}{$nomor}")->applyFromArray($style);
+            $sheet->getStyle("{$teksAwal}{$nomor}:{$teksAkhir}{$nomor}")->applyFromArray($style);
             $nomor++;
         }
 
         $sheet->getStyle("A{$nomor}:{$akhir}{$nomor}")->getBorders()->getBottom()
             ->setBorderStyle(Border::BORDER_DOUBLE)->getColor()->setRGB(self::HIJAU_TUA);
 
+        self::tempelLogo($sheet, 'A1', public_path('images/logo-koperasi-indonesia.webp'), 'logo-koperasi');
+        self::tempelLogo($sheet, 'G1', public_path('images/logo-cinde.jpeg'), 'logo-cinde');
+
         return $nomor + 1;
+    }
+
+    private static function tempelLogo(Worksheet $sheet, string $sel, string $sumber, string $nama): void
+    {
+        if (! is_file($sumber)) {
+            return;
+        }
+
+        $drawing = new Drawing();
+        $drawing->setName($nama);
+        $drawing->setPath(self::logoPng($sumber, $nama));
+        $drawing->setCoordinates($sel);
+        $drawing->setOffsetX(10);
+        $drawing->setOffsetY(2);
+        $drawing->setHeight(50);
+        $sheet->getDrawingCollection()->append($drawing);
+    }
+
+    /**
+     * Excel tidak menampilkan webp dengan andal, jadi logo disimpan ulang sebagai PNG.
+     */
+    private static function logoPng(string $sumber, string $nama): string
+    {
+        $tujuan = storage_path('app/laporan/' . $nama . '.png');
+
+        if (is_file($tujuan) && filemtime($tujuan) >= filemtime($sumber)) {
+            return $tujuan;
+        }
+
+        $folder = dirname($tujuan);
+        if (! is_dir($folder)) {
+            mkdir($folder, 0775, true);
+        }
+
+        $gambar = match (strtolower(pathinfo($sumber, PATHINFO_EXTENSION))) {
+            'webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($sumber) : null,
+            'jpeg', 'jpg' => @imagecreatefromjpeg($sumber),
+            'png' => @imagecreatefrompng($sumber),
+            default => null,
+        };
+
+        if (! $gambar) {
+            return $sumber;
+        }
+
+        imagepalettetotruecolor($gambar);
+        imagesavealpha($gambar, true);
+        imagepng($gambar, $tujuan);
+        imagedestroy($gambar);
+
+        return is_file($tujuan) ? $tujuan : $sumber;
     }
 
     private static function tulisJudul(Worksheet $sheet, int $baris, string $akhir, MusimTanam $musim): int
@@ -205,6 +262,7 @@ class LaporanExcel
             $sheet->getStyle("A{$baris}:{$akhir}{$baris}")->applyFromArray([
                 'font' => ['bold' => true, 'size' => 9],
                 'alignment' => ['vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D5DCE5']]],
             ]);
             $sheet->getStyle("B{$baris}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $baris++;
@@ -244,7 +302,7 @@ class LaporanExcel
             $style = [
                 'font' => ['bold' => true, 'size' => 10],
                 'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
-                'borders' => ['bottom' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D5DCE5']]],
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D5DCE5']]],
             ];
             $sheet->getStyle("A{$baris}:{$akhir}{$baris}")->applyFromArray($style);
             $sheet->getStyle("D{$baris}:{$akhir}{$baris}")->getAlignment()
