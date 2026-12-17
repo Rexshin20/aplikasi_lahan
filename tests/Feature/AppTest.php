@@ -7,6 +7,7 @@ use App\Models\Lahan;
 use App\Models\MusimTanam;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AppTest extends TestCase
@@ -85,6 +86,32 @@ class AppTest extends TestCase
             ->assertSessionHasErrors('login');
 
         $this->assertGuest();
+    }
+
+    public function test_halaman_akun_tampil(): void
+    {
+        $user = $this->admin();
+
+        $this->actingAs($user)->get('/akun')->assertOk()->assertSee('Ganti Password');
+    }
+
+    public function test_ganti_password(): void
+    {
+        $user = $this->admin();
+
+        $this->actingAs($user)->put('/akun/password', [
+            'password_lama' => 'salah',
+            'password_baru' => 'rahasia123',
+            'password_baru_confirmation' => 'rahasia123',
+        ])->assertSessionHasErrors('password_lama');
+
+        $this->actingAs($user)->put('/akun/password', [
+            'password_lama' => 'admin123',
+            'password_baru' => 'rahasia123',
+            'password_baru_confirmation' => 'rahasia123',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertTrue(Hash::check('rahasia123', $user->fresh()->password));
     }
 
     public function test_halaman_utama_tampil(): void

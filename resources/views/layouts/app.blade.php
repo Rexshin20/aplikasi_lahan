@@ -26,7 +26,7 @@
   <div class="topbar-right">
     <span class="topbar-note"><i data-feather="feather"></i> Panel Pengelolaan Lahan</span>
     <div class="topbar-user">
-      <span class="user-chip"><i data-feather="user"></i> {{ auth()->user()->name }}</span>
+      <a class="user-chip" href="{{ route('akun.show') }}"><i data-feather="user"></i> {{ auth()->user()->name }}</a>
       <form method="POST" action="{{ route('logout') }}">
         @csrf
         <button type="submit" class="logout-btn"><i data-feather="log-out"></i> Keluar</button>
@@ -61,6 +61,13 @@
     </a>
     <a class="menu {{ request()->routeIs('obat.*') ? 'active' : '' }}" href="{{ route('obat.index') }}">
       <i data-feather="package"></i> Obat/Saprotan
+    </a>
+
+    <div class="divider"></div>
+
+    <div class="section-label">Akun</div>
+    <a class="menu {{ request()->routeIs('akun.*') ? 'active' : '' }}" href="{{ route('akun.show') }}">
+      <i data-feather="user"></i> Akun Saya
     </a>
   </nav>
 </aside>

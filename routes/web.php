@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AkunController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KomoditasController;
@@ -20,6 +21,9 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/akun', [AkunController::class, 'show'])->name('akun.show');
+    Route::put('/akun/password', [AkunController::class, 'updatePassword'])->name('akun.password');
 
     Route::get('/lahan/komoditas', [KomoditasController::class, 'index'])->name('komoditas.index');
     Route::get('/lahan/komoditas/create', [KomoditasController::class, 'create'])->name('komoditas.create');

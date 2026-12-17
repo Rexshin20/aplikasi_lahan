@@ -7,6 +7,7 @@ Dibangun dengan **Laravel 10** (PHP 8.1+) dan **MySQL**.
 ## Fitur
 
 - Login admin (session).
+- Halaman akun: lihat akun aktif dan ganti password admin.
 - Dasbor: ringkasan data, grafik Laba/Rugi per musim tanam (ApexCharts), dan catatan terbaru.
 - Data lahan: nama, pengelola, lokasi, pemilik, luas, jenis tanaman.
 - Master jenis tanaman dan obat/saprotan.
