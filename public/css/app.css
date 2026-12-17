@@ -185,6 +185,19 @@ table.tabel .kosong { text-align: center; padding: 28px; color: var(--muted); }
 .icon-btn:hover { filter: brightness(.93); }
 .row-actions { display: flex; gap: 8px; align-items: center; }
 
+/* Kolom aksi menempel di kanan agar tidak bergeser saat tabel digulir */
+table.tabel .col-aksi {
+  position: sticky; right: 0; z-index: 1;
+  text-align: right; white-space: nowrap;
+  background: #fff;
+  box-shadow: -8px 0 10px -10px rgba(15, 23, 42, .25);
+}
+table.tabel thead .col-aksi { background: #f6f8fb; z-index: 2; }
+table.tabel tbody tr:hover .col-aksi { background: #f9fbfd; }
+table.tabel .col-aksi .row-actions { justify-content: flex-end; flex-wrap: nowrap; }
+table.tabel .col-aksi .row-actions form { display: inline-flex; }
+.row-actions .icon-btn { flex: 0 0 32px; width: 32px; padding: 0; }
+
 /* Sections in form */
 .form-section { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 18px; }
 .form-section > h5 { font-size: 16px; }

@@ -30,7 +30,7 @@
             <th>Lokasi Lahan</th>
             <th>Pemilik Lahan</th>
             <th>Luas Lahan</th>
-            <th style="text-align:right">Aksi</th>
+            <th class="col-aksi">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -42,8 +42,8 @@
               <td>{{ $item->lokasi }}</td>
               <td>{{ $item->pemilik }}</td>
               <td class="nowrap">{{ $item->luas }}</td>
-              <td>
-                <div class="row-actions" style="justify-content:flex-end">
+              <td class="col-aksi">
+                <div class="row-actions">
                   <a class="icon-btn edit" href="{{ route('lahan.index', ['edit' => $item->id]) }}" title="Ubah" aria-label="Ubah {{ $item->nama }}"><i data-feather="edit-2"></i></a>
                   <form method="POST" action="{{ route('lahan.destroy', $item) }}"
                         onsubmit="return confirm('Hapus lahan {{ $item->nama }}?')">

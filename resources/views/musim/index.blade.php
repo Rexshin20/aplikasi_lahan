@@ -32,7 +32,7 @@
             <th class="num">Total Biaya</th>
             <th class="num">Laba/Rugi</th>
             <th class="num">Modal Akhir</th>
-            <th style="text-align:right">Aksi</th>
+            <th class="col-aksi">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -54,8 +54,8 @@
                 {{ rupiah($r['labaRugi']) }}
               </td>
               <td class="num">{{ rupiah($r['modalAkhir']) }}</td>
-              <td>
-                <div class="row-actions" style="justify-content:flex-end">
+              <td class="col-aksi">
+                <div class="row-actions">
                   <a class="icon-btn edit" href="{{ route('musim.edit', $item) }}" title="Ubah" aria-label="Ubah"><i data-feather="edit-2"></i></a>
                   <a class="icon-btn laporan" href="{{ route('musim.laporan', $item) }}" title="Laporan" aria-label="Laporan"><i data-feather="file-text"></i></a>
                   <form method="POST" action="{{ route('musim.destroy', $item) }}"

@@ -23,15 +23,15 @@
     <div class="table-wrap">
       <table class="tabel" id="tabelObat">
         <thead>
-          <tr><th>Nama Obat/Alat</th><th>Berat Bersih</th><th style="text-align:right">Aksi</th></tr>
+          <tr><th>Nama Obat/Alat</th><th>Berat Bersih</th><th class="col-aksi">Aksi</th></tr>
         </thead>
         <tbody>
           @forelse ($items as $item)
             <tr>
               <td><strong>{{ $item->nama }}</strong></td>
               <td>{{ $item->berat_bersih }}</td>
-              <td>
-                <div class="row-actions" style="justify-content:flex-end">
+              <td class="col-aksi">
+                <div class="row-actions">
                   <a class="icon-btn edit" href="{{ route('obat.index', ['edit' => $item->id]) }}" title="Ubah" aria-label="Ubah {{ $item->nama }}"><i data-feather="edit-2"></i></a>
                   <form method="POST" action="{{ route('obat.destroy', $item) }}" onsubmit="return confirm('Hapus {{ $item->nama }}?')">
                     @csrf
