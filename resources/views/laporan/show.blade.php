@@ -57,6 +57,7 @@
           </select>
         </label>
         <button type="button" class="tombol" onclick="window.print()">Cetak / Simpan PDF</button>
+        <a class="tombol outline" href="{{ route('musim.excel', ['musim' => $musim, 'judul' => $judul]) }}">Export Excel</a>
       </div>
     </header>
 

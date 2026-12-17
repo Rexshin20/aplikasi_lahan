@@ -37,6 +37,10 @@
             <i data-feather="lock"></i>
             <input class="input" id="password" type="password" name="password"
                    placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+            <button type="button" class="toggle-password" data-toggle-password="#password"
+                    aria-label="Tampilkan kata sandi" aria-pressed="false">
+              <i data-feather="eye"></i>
+            </button>
           </div>
         </div>
         <label style="display:flex;align-items:center;gap:8px;margin:2px 0 16px;font-size:13px;color:var(--body)">
@@ -50,6 +54,6 @@
   </div>
 </div>
 <script src="{{ asset('js/feather.min.js') }}"></script>
-<script>window.feather && window.feather.replace();</script>
+<script src="{{ asset('js/app.js') }}"></script>
 </body>
 </html>

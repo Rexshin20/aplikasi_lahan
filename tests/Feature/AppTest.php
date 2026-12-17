@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Exports\LaporanExcel;
+use App\Http\Controllers\LaporanController;
 use App\Models\Komoditas;
 use App\Models\Lahan;
 use App\Models\MusimTanam;
@@ -106,23 +108,48 @@ class AppTest extends TestCase
         $this->actingAs($user)->get('/akun')->assertOk()->assertSee('Ganti Password');
     }
 
-    public function test_ganti_password(): void
+    public function test_ubah_data_akun_dan_password(): void
     {
         $user = $this->admin();
 
-        $this->actingAs($user)->put('/akun/password', [
-            'password_lama' => 'salah',
-            'password_baru' => 'rahasia123',
-            'password_baru_confirmation' => 'rahasia123',
-        ])->assertSessionHasErrors('password_lama');
-
-        $this->actingAs($user)->put('/akun/password', [
-            'password_lama' => 'admin123',
+        $this->actingAs($user)->put('/akun', [
+            'name' => 'Admin Baru',
+            'username' => 'adminbaru',
             'password_baru' => 'rahasia123',
             'password_baru_confirmation' => 'rahasia123',
         ])->assertSessionHasNoErrors();
 
-        $this->assertTrue(Hash::check('rahasia123', $user->fresh()->password));
+        $fresh = $user->fresh();
+        $this->assertSame('Admin Baru', $fresh->name);
+        $this->assertSame('adminbaru', $fresh->username);
+        $this->assertTrue(Hash::check('rahasia123', $fresh->password));
+    }
+
+    public function test_ubah_akun_tanpa_ganti_password(): void
+    {
+        $user = $this->admin();
+        $hashLama = $user->password;
+
+        $this->actingAs($user)->put('/akun', [
+            'name' => 'Nama Baru',
+            'username' => 'admin',
+            'password_baru' => '',
+            'password_baru_confirmation' => '',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('Nama Baru', $user->fresh()->name);
+        $this->assertSame($hashLama, $user->fresh()->password);
+    }
+
+    public function test_username_akun_tidak_boleh_dobel(): void
+    {
+        $user = $this->admin();
+        User::create(['username' => 'petani', 'password' => 'x', 'name' => 'Petani']);
+
+        $this->actingAs($user)->put('/akun', [
+            'name' => 'Admin',
+            'username' => 'petani',
+        ])->assertSessionHasErrors('username');
     }
 
     public function test_halaman_utama_tampil(): void
@@ -198,6 +225,61 @@ class AppTest extends TestCase
         $this->assertDatabaseHas('lahan', ['id' => $lahan->id]);
     }
 
+    public function test_export_excel_laporan(): void
+    {
+        $user = $this->admin();
+        $this->contohMusim($user);
+        $musim = MusimTanam::first();
+
+        $response = $this->actingAs($user)
+            ->get("/aplikasi/musim-tanam/{$musim->id}/excel?judul=hasilAkhir");
+
+        $response->assertOk()->assertHeader(
+            'content-type',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        $isi = $response->streamedContent();
+        $this->assertStringStartsWith('PK', $isi);
+
+        $tmp = tempnam(sys_get_temp_dir(), 'laporan') . '.xlsx';
+        file_put_contents($tmp, $isi);
+        $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($tmp);
+        $this->assertSame('RINGKASAN KEUANGAN', $spreadsheet->getActiveSheet()->getCell('A18')->getValue());
+        unlink($tmp);
+    }
+
+    public function test_struktur_excel_hasil_akhir_mengikuti_pdf(): void
+    {
+        $user = $this->admin();
+        $this->contohMusim($user);
+        $musim = MusimTanam::first();
+        $musim->load(['lahan.komoditas', 'rincian', 'pekerja', 'saprotan']);
+
+        $sheet = LaporanExcel::buat($musim, 'hasilAkhir', LaporanController::SECTIONS)->getActiveSheet();
+
+        $this->assertStringContainsString('KOPERASI KONSUMEN CINDE BAROKAH SEJAHTERA', (string) $sheet->getCell('A1')->getValue());
+        $this->assertStringContainsString('Laporan Usaha Tani', (string) $sheet->getCell('A7')->getValue());
+        $this->assertSame('IDENTITAS USAHA TANI', $sheet->getCell('A8')->getValue());
+        $this->assertSame('RINGKASAN KEUANGAN', $sheet->getCell('A18')->getValue());
+        $this->assertSame('Modal Akhir', $sheet->getCell('A31')->getValue());
+        $this->assertSame('"Rp" #,##0.00', $sheet->getStyle('D31')->getNumberFormat()->getFormatCode());
+    }
+
+    public function test_excel_satu_rincian(): void
+    {
+        $user = $this->admin();
+        $this->contohMusim($user);
+        $musim = MusimTanam::first();
+        $musim->load(['lahan.komoditas', 'rincian', 'pekerja', 'saprotan']);
+
+        $sheet = LaporanExcel::buat($musim, 'pembiayaan', LaporanController::SECTIONS)->getActiveSheet();
+
+        $this->assertSame('MODAL', $sheet->getCell('A1')->getValue());
+        $this->assertSame('No.', $sheet->getCell('A3')->getValue());
+        $this->assertSame('Pencairan kantor pusat', $sheet->getCell('C4')->getValue());
+    }
+
     public function test_halaman_laporan_tampil(): void
     {
         $user = $this->admin();
@@ -206,7 +288,8 @@ class AppTest extends TestCase
 
         $this->actingAs($user)->get("/aplikasi/musim-tanam/{$musim->id}/laporan")
             ->assertOk()
-            ->assertSee('Ringkasan Keuangan');
+            ->assertSee('Ringkasan Keuangan')
+            ->assertSee('Export Excel');
 
         $this->actingAs($user)->get("/aplikasi/musim-tanam/{$musim->id}/laporan?judul=pembiayaan")
             ->assertOk()

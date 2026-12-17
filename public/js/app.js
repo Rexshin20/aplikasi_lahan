@@ -180,6 +180,22 @@
     document.querySelectorAll('.modal-backdrop.open').forEach((modal) => tutupModal(modal.id));
   });
 
+  document.addEventListener('click', (event) => {
+    const tombol = event.target.closest('[data-toggle-password]');
+    if (!tombol) return;
+    const input = document.querySelector(tombol.dataset.togglePassword);
+    if (!input) return;
+    const tampil = input.type === 'password';
+    input.type = tampil ? 'text' : 'password';
+    tombol.setAttribute('aria-pressed', String(tampil));
+    tombol.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
+    const icon = tombol.querySelector('[data-feather], svg.feather');
+    if (icon) {
+      icon.outerHTML = '<i data-feather="' + (tampil ? 'eye-off' : 'eye') + '"></i>';
+      if (window.feather) window.feather.replace();
+    }
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     if (window.feather) window.feather.replace();
     document.querySelectorAll('[data-auto-open]').forEach((modal) => bukaModal(modal.id));

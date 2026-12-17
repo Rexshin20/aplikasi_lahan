@@ -23,7 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/akun', [AkunController::class, 'show'])->name('akun.show');
-    Route::put('/akun/password', [AkunController::class, 'updatePassword'])->name('akun.password');
+    Route::put('/akun', [AkunController::class, 'update'])->name('akun.update');
 
     Route::get('/lahan/komoditas', [KomoditasController::class, 'index'])->name('komoditas.index');
     Route::get('/lahan/komoditas/create', [KomoditasController::class, 'create'])->name('komoditas.create');
@@ -48,4 +48,5 @@ Route::middleware('auth')->group(function () {
     Route::put('/aplikasi/musim-tanam/{musim}', [MusimTanamController::class, 'update'])->name('musim.update');
     Route::delete('/aplikasi/musim-tanam/{musim}', [MusimTanamController::class, 'destroy'])->name('musim.destroy');
     Route::get('/aplikasi/musim-tanam/{musim}/laporan', [LaporanController::class, 'show'])->name('musim.laporan');
+    Route::get('/aplikasi/musim-tanam/{musim}/excel', [LaporanController::class, 'excel'])->name('musim.excel');
 });
