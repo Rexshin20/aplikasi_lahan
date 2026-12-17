@@ -88,6 +88,17 @@ class AppTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_login_ingat_saya(): void
+    {
+        $user = $this->admin();
+
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin123', 'remember' => '1'])
+            ->assertRedirect('/dashboard');
+
+        $this->assertAuthenticated();
+        $this->assertNotNull($user->fresh()->remember_token);
+    }
+
     public function test_halaman_akun_tampil(): void
     {
         $user = $this->admin();

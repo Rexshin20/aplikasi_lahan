@@ -39,6 +39,10 @@
                    placeholder="Masukkan kata sandi" autocomplete="current-password" required>
           </div>
         </div>
+        <label style="display:flex;align-items:center;gap:8px;margin:2px 0 16px;font-size:13px;color:var(--body)">
+          <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
+          Ingat saya di perangkat ini
+        </label>
         <button type="submit" class="btn block" style="min-height:44px;font-size:15px">Masuk</button>
       </form>
     </div>
