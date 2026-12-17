@@ -260,6 +260,7 @@ class AppTest extends TestCase
 
         $this->assertStringContainsString('KOPERASI KONSUMEN CINDE BAROKAH SEJAHTERA', (string) $sheet->getCell('B1')->getValue());
         $this->assertCount(2, $sheet->getDrawingCollection());
+        $this->assertSame('double', $sheet->getStyle('B5')->getBorders()->getBottom()->getBorderStyle());
         $this->assertStringContainsString('LAPORAN USAHA TANI', (string) $sheet->getCell('A7')->getValue());
         $this->assertSame('IDENTITAS USAHA TANI', $sheet->getCell('A9')->getValue());
         $this->assertSame('RINGKASAN KEUANGAN', $sheet->getCell('A19')->getValue());

@@ -139,7 +139,8 @@ class LaporanExcel
             $nomor++;
         }
 
-        $sheet->getStyle("A{$nomor}:{$akhir}{$nomor}")->getBorders()->getBottom()
+        $barisAlamat = $nomor - 1;
+        $sheet->getStyle("A{$barisAlamat}:{$akhir}{$barisAlamat}")->getBorders()->getBottom()
             ->setBorderStyle(Border::BORDER_DOUBLE)->getColor()->setRGB(self::HIJAU_TUA);
 
         self::tempelLogo($sheet, 'A1', public_path('images/logo-koperasi-indonesia.webp'), 'logo-koperasi');
