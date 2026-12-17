@@ -92,7 +92,7 @@ class LaporanExcel
 
     private static function aturLebarKolomHasilAkhir(Worksheet $sheet): void
     {
-        foreach (['A' => 28, 'B' => 6, 'C' => 24, 'D' => 18, 'E' => 14, 'F' => 14, 'G' => 18] as $kolom => $lebar) {
+        foreach (['A' => 28, 'B' => 6, 'C' => 24, 'D' => 18, 'E' => 14, 'F' => 14, 'G' => 22] as $kolom => $lebar) {
             $sheet->getColumnDimension($kolom)->setWidth($lebar);
         }
     }
@@ -305,10 +305,9 @@ class LaporanExcel
         ];
 
         foreach ($rows as [$label, $nilai, $kelas]) {
-            $sheet->mergeCells("A{$baris}:C{$baris}");
-            $sheet->mergeCells("D{$baris}:{$akhir}{$baris}");
+            $sheet->mergeCells("A{$baris}:F{$baris}");
             $sheet->setCellValue("A{$baris}", $label);
-            $sheet->setCellValue("D{$baris}", (float) $nilai);
+            $sheet->setCellValue("G{$baris}", (float) $nilai);
 
             $style = [
                 'font' => ['bold' => true, 'size' => 10],
@@ -316,9 +315,9 @@ class LaporanExcel
                 'borders' => ['bottom' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D5DCE5']]],
             ];
             $sheet->getStyle("A{$baris}:{$akhir}{$baris}")->applyFromArray($style);
-            $sheet->getStyle("D{$baris}:{$akhir}{$baris}")->getAlignment()
+            $sheet->getStyle("G{$baris}")->getAlignment()
                 ->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-            $sheet->getStyle("D{$baris}:{$akhir}{$baris}")->getNumberFormat()->setFormatCode(self::FORMAT_UANG);
+            $sheet->getStyle("G{$baris}")->getNumberFormat()->setFormatCode(self::FORMAT_UANG);
 
             $fill = match ($kelas) {
                 'total' => self::HIJAU_MUDA,

@@ -265,9 +265,11 @@ class AppTest extends TestCase
         $this->assertSame('IDENTITAS USAHA TANI', $sheet->getCell('A9')->getValue());
         $this->assertSame('RINGKASAN KEUANGAN', $sheet->getCell('A19')->getValue());
         $this->assertSame('Modal Akhir', $sheet->getCell('A34')->getValue());
+        $this->assertArrayHasKey('A34:F34', $sheet->getMergeCells());
+        $this->assertArrayNotHasKey('D34:G34', $sheet->getMergeCells());
         $this->assertSame(
             '_("Rp"* #,##0.00_);_("Rp"* -#,##0.00_);_("Rp"* "-"??_);_(@_)',
-            $sheet->getStyle('D34')->getNumberFormat()->getFormatCode(),
+            $sheet->getStyle('G34')->getNumberFormat()->getFormatCode(),
         );
         $this->assertSame(10.0, $sheet->getRowDimension(8)->getRowHeight());
         $this->assertSame(8.0, $sheet->getRowDimension(23)->getRowHeight());
