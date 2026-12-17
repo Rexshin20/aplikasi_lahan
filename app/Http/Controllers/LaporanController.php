@@ -55,11 +55,12 @@ class LaporanController extends Controller
             ($musim->lahan?->nama ?? 'lahan') . '-' . $musim->periode . '-' . $judul,
         ) . '.xlsx';
 
-        return response()->streamDownload(function () use ($spreadsheet) {
-            (new Xlsx($spreadsheet))->save('php://output');
-            $spreadsheet->disconnectWorksheets();
-        }, $nama, [
+        $tmp = tempnam(sys_get_temp_dir(), 'laporan') . '.xlsx';
+        (new Xlsx($spreadsheet))->save($tmp);
+        $spreadsheet->disconnectWorksheets();
+
+        return response()->download($tmp, $nama, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ]);
+        ])->deleteFileAfterSend(true);
     }
 }

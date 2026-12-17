@@ -234,19 +234,18 @@ class AppTest extends TestCase
         $response = $this->actingAs($user)
             ->get("/aplikasi/musim-tanam/{$musim->id}/excel?judul=hasilAkhir");
 
-        $response->assertOk()->assertHeader(
-            'content-type',
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
+        $response->assertOk()
+            ->assertDownload('Laporan-sawah-utara-12026-hasilakhir.xlsx')
+            ->assertHeader(
+                'content-type',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            );
 
-        $isi = $response->streamedContent();
-        $this->assertStringStartsWith('PK', $isi);
-
-        $tmp = tempnam(sys_get_temp_dir(), 'laporan') . '.xlsx';
-        file_put_contents($tmp, $isi);
+        $tmp = $response->baseResponse->getFile()->getPathname();
         $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($tmp);
         $this->assertSame('RINGKASAN KEUANGAN', $spreadsheet->getActiveSheet()->getCell('A18')->getValue());
         $this->assertCount(2, $spreadsheet->getActiveSheet()->getDrawingCollection());
+        $this->assertTrue($spreadsheet->getActiveSheet()->getShowGridlines());
         unlink($tmp);
     }
 

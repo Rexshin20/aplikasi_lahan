@@ -47,7 +47,7 @@ class LaporanExcel
 
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Laporan');
-        $sheet->setShowGridlines(false);
+        $sheet->setShowGridlines(true);
 
         $akhir = 'G';
         self::aturHalaman($sheet);
