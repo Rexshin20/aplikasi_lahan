@@ -34,7 +34,7 @@ class LaporanExcel
     private const KUNING = 'F5CF3A';
     private const GARIS = '2F2F2F';
 
-    private const FORMAT_UANG = '"Rp" #,##0.00';
+    private const FORMAT_UANG = '_("Rp"* #,##0.00_);_("Rp"* -#,##0.00_);_("Rp"* "-"??_);_(@_)';
 
     public static function buat(MusimTanam $musim, string $judul, array $sections): Spreadsheet
     {
@@ -56,7 +56,9 @@ class LaporanExcel
             self::aturLebarKolomHasilAkhir($sheet);
             $baris = self::tulisKop($sheet, $akhir);
             $baris = self::tulisJudul($sheet, $baris, $akhir, $musim);
+            $baris = self::spacer($sheet, $baris, 10);
             $baris = self::tulisIdentitas($sheet, $baris, $akhir, $musim);
+            $baris = self::spacer($sheet, $baris, 10);
             $baris = self::tulisRingkasan($sheet, $baris, $akhir, $musim);
             self::tulisTandaTangan($sheet, $baris + 2, $akhir);
         } else {
@@ -90,9 +92,16 @@ class LaporanExcel
 
     private static function aturLebarKolomHasilAkhir(Worksheet $sheet): void
     {
-        foreach (['A' => 16, 'B' => 6, 'C' => 24, 'D' => 18, 'E' => 14, 'F' => 14, 'G' => 18] as $kolom => $lebar) {
+        foreach (['A' => 28, 'B' => 6, 'C' => 24, 'D' => 18, 'E' => 14, 'F' => 14, 'G' => 18] as $kolom => $lebar) {
             $sheet->getColumnDimension($kolom)->setWidth($lebar);
         }
+    }
+
+    private static function spacer(Worksheet $sheet, int $baris, float $tinggi): int
+    {
+        $sheet->getRowDimension($baris)->setRowHeight($tinggi);
+
+        return $baris + 1;
     }
 
     private static function tulisKop(Worksheet $sheet, string $akhir): int
@@ -192,9 +201,11 @@ class LaporanExcel
 
     private static function tulisJudul(Worksheet $sheet, int $baris, string $akhir, MusimTanam $musim): int
     {
-        $teks = 'Laporan Usaha Tani ' . ($musim->lahan?->komoditas->nama ?? 'Padi')
+        $teks = mb_strtoupper(
+            'Laporan Usaha Tani ' . ($musim->lahan?->komoditas->nama ?? 'Padi')
             . ' - ' . judul_musim($musim->periode) . "\n"
-            . 'Lahan ' . ($musim->lahan?->nama ?? '-');
+            . 'Lahan ' . ($musim->lahan?->nama ?? '-'),
+        );
 
         $sheet->mergeCells("A{$baris}:{$akhir}{$baris}");
         $sheet->setCellValue("A{$baris}", $teks);
@@ -257,18 +268,17 @@ class LaporanExcel
             $sheet->mergeCells("C{$baris}:{$akhir}{$baris}");
             $sheet->setCellValue("A{$baris}", $label);
             $sheet->setCellValue("B{$baris}", ':');
-            $sheet->setCellValue("C{$baris}", $nilai);
+            $sheet->setCellValue("C{$baris}", mb_strtoupper((string) $nilai));
 
             $sheet->getStyle("A{$baris}:{$akhir}{$baris}")->applyFromArray([
                 'font' => ['bold' => true, 'size' => 9],
                 'alignment' => ['vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
-                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D5DCE5']]],
             ]);
             $sheet->getStyle("B{$baris}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $baris++;
         }
 
-        return $baris + 1;
+        return $baris;
     }
 
     private static function tulisRingkasan(Worksheet $sheet, int $baris, string $akhir, MusimTanam $musim): int
@@ -302,7 +312,7 @@ class LaporanExcel
             $style = [
                 'font' => ['bold' => true, 'size' => 10],
                 'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
-                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D5DCE5']]],
+                'borders' => ['bottom' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'D5DCE5']]],
             ];
             $sheet->getStyle("A{$baris}:{$akhir}{$baris}")->applyFromArray($style);
             $sheet->getStyle("D{$baris}:{$akhir}{$baris}")->getAlignment()
@@ -334,6 +344,9 @@ class LaporanExcel
             }
 
             $baris++;
+            if (in_array($label, ['Total Modal', 'Total Biaya'], true)) {
+                $baris = self::spacer($sheet, $baris, 8);
+            }
         }
 
         return $baris;
@@ -366,6 +379,8 @@ class LaporanExcel
 
     private static function tulisRincian(Worksheet $sheet, int $baris, MusimTanam $musim, string $judul): void
     {
+        $akhir = 'G';
+
         if (in_array($judul, ['pembiayaan', 'biayaAdmin', 'operasional', 'bisaroh'], true)) {
             $rows = match ($judul) {
                 'pembiayaan' => $musim->modals,

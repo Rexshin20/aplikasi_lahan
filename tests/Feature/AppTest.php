@@ -243,7 +243,7 @@ class AppTest extends TestCase
 
         $tmp = $response->baseResponse->getFile()->getPathname();
         $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($tmp);
-        $this->assertSame('RINGKASAN KEUANGAN', $spreadsheet->getActiveSheet()->getCell('A18')->getValue());
+        $this->assertSame('RINGKASAN KEUANGAN', $spreadsheet->getActiveSheet()->getCell('A19')->getValue());
         $this->assertCount(2, $spreadsheet->getActiveSheet()->getDrawingCollection());
         $this->assertTrue($spreadsheet->getActiveSheet()->getShowGridlines());
         unlink($tmp);
@@ -260,11 +260,17 @@ class AppTest extends TestCase
 
         $this->assertStringContainsString('KOPERASI KONSUMEN CINDE BAROKAH SEJAHTERA', (string) $sheet->getCell('B1')->getValue());
         $this->assertCount(2, $sheet->getDrawingCollection());
-        $this->assertStringContainsString('Laporan Usaha Tani', (string) $sheet->getCell('A7')->getValue());
-        $this->assertSame('IDENTITAS USAHA TANI', $sheet->getCell('A8')->getValue());
-        $this->assertSame('RINGKASAN KEUANGAN', $sheet->getCell('A18')->getValue());
-        $this->assertSame('Modal Akhir', $sheet->getCell('A31')->getValue());
-        $this->assertSame('"Rp" #,##0.00', $sheet->getStyle('D31')->getNumberFormat()->getFormatCode());
+        $this->assertStringContainsString('LAPORAN USAHA TANI', (string) $sheet->getCell('A7')->getValue());
+        $this->assertSame('IDENTITAS USAHA TANI', $sheet->getCell('A9')->getValue());
+        $this->assertSame('RINGKASAN KEUANGAN', $sheet->getCell('A19')->getValue());
+        $this->assertSame('Modal Akhir', $sheet->getCell('A34')->getValue());
+        $this->assertSame(
+            '_("Rp"* #,##0.00_);_("Rp"* -#,##0.00_);_("Rp"* "-"??_);_(@_)',
+            $sheet->getStyle('D34')->getNumberFormat()->getFormatCode(),
+        );
+        $this->assertSame(10.0, $sheet->getRowDimension(8)->getRowHeight());
+        $this->assertSame(8.0, $sheet->getRowDimension(23)->getRowHeight());
+        $this->assertSame(8.0, $sheet->getRowDimension(32)->getRowHeight());
     }
 
     public function test_excel_satu_rincian(): void
