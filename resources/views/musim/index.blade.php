@@ -59,7 +59,7 @@
                   <a class="icon-btn edit" href="{{ route('musim.edit', $item) }}" title="Ubah" aria-label="Ubah"><i data-feather="edit-2"></i></a>
                   <a class="icon-btn laporan" href="{{ route('musim.laporan', $item) }}" title="Laporan" aria-label="Laporan"><i data-feather="file-text"></i></a>
                   <form method="POST" action="{{ route('musim.destroy', $item) }}"
-                        onsubmit="return confirm('Hapus catatan musim tanam {{ $item->periode }} untuk lahan {{ $item->lahan?->nama }}?')">
+                        data-confirm="Hapus catatan musim tanam {{ $item->periode }} untuk lahan {{ $item->lahan?->nama }}?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="icon-btn hapus" title="Hapus" aria-label="Hapus"><i data-feather="trash-2"></i></button>

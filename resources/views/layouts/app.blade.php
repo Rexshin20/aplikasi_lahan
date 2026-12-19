@@ -96,6 +96,22 @@
   @yield('content')
 </main>
 
+<div class="modal-backdrop modal-center" id="modalHapus">
+  <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="judulModalHapus" aria-describedby="teksModalHapus">
+    <div class="modal-head">
+      <h2 id="judulModalHapus">Hapus data?</h2>
+      <button type="button" class="modal-close" data-modal-close aria-label="Tutup">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-text" id="teksModalHapus" data-confirm-text>Data yang dihapus tidak bisa dikembalikan.</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn outline" data-modal-close>Batal</button>
+      <button type="button" class="btn danger" data-confirm-yes><i data-feather="trash-2"></i> Hapus</button>
+    </div>
+  </div>
+</div>
+
 <script src="{{ asset('js/feather.min.js') }}"></script>
 <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}"></script>
 @stack('scripts')

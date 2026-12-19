@@ -46,7 +46,7 @@
                 <div class="row-actions">
                   <a class="icon-btn edit" href="{{ route('lahan.index', ['edit' => $item->id]) }}" title="Ubah" aria-label="Ubah {{ $item->nama }}"><i data-feather="edit-2"></i></a>
                   <form method="POST" action="{{ route('lahan.destroy', $item) }}"
-                        onsubmit="return confirm('Hapus lahan {{ $item->nama }}?')">
+                        data-confirm="Hapus lahan {{ $item->nama }}?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="icon-btn hapus" title="Hapus" aria-label="Hapus {{ $item->nama }}"><i data-feather="trash-2"></i></button>

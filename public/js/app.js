@@ -142,6 +142,33 @@
     }
   });
 
+  function pasangKonfirmasiHapus() {
+    const modal = document.getElementById('modalHapus');
+    if (!modal) return;
+
+    const teks = modal.querySelector('[data-confirm-text]');
+    const tombolHapus = modal.querySelector('[data-confirm-yes]');
+    let formAktif = null;
+
+    document.addEventListener('submit', (event) => {
+      const form = event.target;
+      if (!form.matches?.('form[data-confirm]') || form.dataset.confirmed === '1') return;
+      event.preventDefault();
+      formAktif = form;
+      teks.textContent = form.dataset.confirm || 'Data yang dihapus tidak bisa dikembalikan.';
+      bukaModal('modalHapus');
+    });
+
+    tombolHapus?.addEventListener('click', () => {
+      if (!formAktif) return;
+      formAktif.dataset.confirmed = '1';
+      tutupModal('modalHapus');
+      if (formAktif.requestSubmit) formAktif.requestSubmit();
+      else formAktif.submit();
+      formAktif = null;
+    });
+  }
+
   function bukaModal(id) {
     const modal = document.getElementById(id);
     if (!modal) return;
@@ -333,5 +360,6 @@
     isiRupiahSemua(document);
     hitungTotal();
     pasangAutosave();
+    pasangKonfirmasiHapus();
   });
 })();
