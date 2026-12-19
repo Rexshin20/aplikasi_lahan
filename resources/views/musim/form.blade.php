@@ -41,16 +41,22 @@
 @section('content')
   <div class="page-head">
     <div>
-      <div class="crumb"><a href="{{ route('dashboard') }}">Dasbor</a> / <a href="{{ route('musim.index') }}">Catat Musim Tanam</a> / {{ $item->exists ? 'Ubah' : 'Tambah' }}</div>
-      <h1>{{ $item->exists ? 'Ubah Catatan Musim Tanam' : 'Tambah Catatan Musim Tanam' }}</h1>
+      <div class="crumb"><a href="{{ route('dashboard') }}">Dasbor</a> / <a href="{{ route('musim.index') }}">Catat Musim Tanam</a> / <span data-aksi-form>{{ $item->exists ? 'Ubah' : 'Tambah' }}</span></div>
+      <h1><span data-aksi-form>{{ $item->exists ? 'Ubah' : 'Tambah' }}</span> Catatan Musim Tanam</h1>
       <p class="sub">Pilih identitas usaha tani dan musim tanam, lalu isi tanggal mulai tanam dan tanggal panen.</p>
     </div>
-    <a class="btn outline" href="{{ route('musim.index') }}"><i data-feather="arrow-left"></i> Kembali</a>
+    <div class="head-actions">
+      <span class="autosave-status" id="autosaveStatus" role="status" aria-live="polite">Tidak perlu klik Simpan, perubahan tersimpan otomatis.</span>
+      <a class="btn outline" href="{{ route('musim.index') }}"><i data-feather="arrow-left"></i> Kembali</a>
+    </div>
   </div>
 
   <div class="card">
     <form id="musimForm" method="POST"
-          action="{{ $item->exists ? route('musim.update', $item) : route('musim.store') }}">
+          action="{{ $item->exists ? route('musim.update', $item) : route('musim.store') }}"
+          data-id="{{ $item->exists ? $item->id : '' }}"
+          data-update-url="{{ $item->exists ? route('musim.update', $item) : '' }}"
+          data-edit-url="{{ $item->exists ? route('musim.edit', $item) : '' }}">
       @csrf
       @if ($item->exists)
         @method('PUT')
@@ -237,11 +243,6 @@
           <b><span id="laba-rugi" class="laba">Rp 0</span> <span id="label-laba">(Impas)</span></b>
         </div>
         <div class="baris"><span>Modal Akhir (Total Modal - Total Biaya)</span><b id="modal-akhir">Rp 0</b></div>
-      </div>
-
-      <div class="form-actions">
-        <a class="btn outline" href="{{ route('musim.index') }}">Batal</a>
-        <button type="submit" class="btn"><i data-feather="save"></i> Simpan Catatan</button>
       </div>
 
       {{-- Template baris baru --}}

@@ -196,6 +196,134 @@
     }
   });
 
+  function pasangAutosave() {
+    const form = document.getElementById('musimForm');
+    if (!form) return;
+
+    const status = document.getElementById('autosaveStatus');
+    const label = {
+      lahanId: 'Identitas Usaha Tani',
+      musim: 'Musim Tanam',
+      tahun: 'Tahun',
+      tanggalMulai: 'Tanggal Mulai Tanam',
+      tanggalPanen: 'Tanggal Panen',
+      periode: 'Musim/Tahun',
+    };
+
+    let timer = null;
+    let revisi = 0;
+    let tersimpan = 0;
+    let sedangSimpan = false;
+
+    function tulisStatus(teks, kelas) {
+      if (!status) return;
+      status.textContent = teks;
+      status.className = 'autosave-status' + (kelas ? ' ' + kelas : '');
+    }
+
+    function pesanGagal(data) {
+      if (data && data.errors) {
+        const bagian = Object.keys(data.errors).map((kunci) => label[kunci]).filter(Boolean);
+        if (bagian.length) return 'lengkapi ' + bagian.join(', ') + '.';
+        const pertama = Object.values(data.errors).flat()[0];
+        if (pertama) return pertama;
+      }
+      return data && data.message ? data.message : 'terjadi kesalahan saat menyimpan.';
+    }
+
+    function jadwal() {
+      revisi++;
+      clearTimeout(timer);
+      timer = setTimeout(simpan, 900);
+    }
+
+    async function simpan() {
+      if (sedangSimpan || revisi === tersimpan) return;
+
+      sedangSimpan = true;
+      const rev = revisi;
+      let berhasil = false;
+      tulisStatus('Menyimpan…');
+
+      try {
+        const respons = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+          credentials: 'same-origin',
+        });
+
+        if (respons.status === 419 || respons.status === 401) {
+          tulisStatus('Belum tersimpan: sesi login berakhir. Muat ulang halaman lalu masuk lagi.', 'gagal');
+          return;
+        }
+
+        const data = await respons.json().catch(() => ({}));
+
+        if (!respons.ok) {
+          tulisStatus('Belum tersimpan: ' + pesanGagal(data), 'gagal');
+          return;
+        }
+
+        berhasil = true;
+        tersimpan = rev;
+
+        if (data.id && !form.dataset.id) {
+          form.dataset.id = String(data.id);
+          form.action = data.updateUrl;
+          const metode = document.createElement('input');
+          metode.type = 'hidden';
+          metode.name = '_method';
+          metode.value = 'PUT';
+          form.appendChild(metode);
+          if (data.editUrl) window.history.replaceState(null, '', data.editUrl);
+          document.querySelectorAll('[data-aksi-form]').forEach((el) => {
+            el.textContent = 'Ubah';
+          });
+          document.title = document.title.replace('Tambah', 'Ubah');
+        }
+
+        const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        tulisStatus('Tersimpan otomatis pukul ' + jam + '.', 'sukses');
+      } catch (error) {
+        tulisStatus('Belum tersimpan: koneksi terputus. Coba ubah lagi setelah terhubung.', 'gagal');
+      } finally {
+        sedangSimpan = false;
+        if (revisi > tersimpan && (berhasil || revisi > rev)) {
+          clearTimeout(timer);
+          timer = setTimeout(simpan, 400);
+        }
+      }
+    }
+
+    document.addEventListener('input', (event) => {
+      if (form.contains(event.target)) jadwal();
+    });
+    document.addEventListener('change', (event) => {
+      if (form.contains(event.target)) jadwal();
+    });
+    document.addEventListener('click', (event) => {
+      const aksi = event.target.closest('[data-add], [data-remove]');
+      if (aksi && form.contains(aksi)) jadwal();
+    });
+
+    form.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && event.target.matches('input')) event.preventDefault();
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (revisi === tersimpan || sedangSimpan) return;
+      clearTimeout(timer);
+      fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        credentials: 'same-origin',
+        keepalive: true,
+      }).catch(() => {});
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     if (window.feather) window.feather.replace();
     document.querySelectorAll('[data-auto-open]').forEach((modal) => bukaModal(modal.id));
@@ -217,5 +345,6 @@
 
     isiRupiahSemua(document);
     hitungTotal();
+    pasangAutosave();
   });
 })();

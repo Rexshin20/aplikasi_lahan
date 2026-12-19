@@ -53,7 +53,17 @@ class MusimTanamController extends Controller
 
     public function store(Request $request)
     {
-        $this->simpan($request, new MusimTanam());
+        $musim = new MusimTanam();
+        $this->simpan($request, $musim);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'id' => $musim->id,
+                'updateUrl' => route('musim.update', $musim),
+                'editUrl' => route('musim.edit', $musim),
+                'message' => 'Catatan musim tanam disimpan.',
+            ]);
+        }
 
         return redirect()->route('musim.index')->with('sukses', 'Catatan musim tanam disimpan.');
     }
@@ -61,6 +71,15 @@ class MusimTanamController extends Controller
     public function update(Request $request, MusimTanam $musim)
     {
         $this->simpan($request, $musim);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'id' => $musim->id,
+                'updateUrl' => route('musim.update', $musim),
+                'editUrl' => route('musim.edit', $musim),
+                'message' => 'Catatan musim tanam diperbarui.',
+            ]);
+        }
 
         return redirect()->route('musim.index')->with('sukses', 'Catatan musim tanam diperbarui.');
     }

@@ -305,4 +305,78 @@ class AppTest extends TestCase
             ->assertOk()
             ->assertSee('Pencairan kantor pusat');
     }
+
+    public function test_autosave_store_mengembalikan_json(): void
+    {
+        $user = $this->admin();
+        $komoditas = Komoditas::create(['nama' => 'Padi']);
+        $lahan = Lahan::create([
+            'nama' => 'Sawah Utara', 'pengelola' => 'Ahmad', 'lokasi' => 'Tuban',
+            'pemilik' => 'Pak Amin', 'luas' => '2 hektar', 'komoditas_id' => $komoditas->id,
+        ]);
+
+        $response = $this->actingAs($user)->postJson('/aplikasi/musim-tanam', [
+            'lahanId' => $lahan->id,
+            'musim' => 2,
+            'tahun' => 2026,
+            'tanggalMulai' => '2026-05-02',
+            'tanggalPanen' => '',
+            'modals' => [
+                ['tanggal' => '2026-05-03', 'rincian' => 'Pencairan kantor pusat', 'nominal' => '450000'],
+            ],
+            'hasilPanen' => '1000000',
+        ]);
+
+        $musim = MusimTanam::first();
+        $response->assertOk()
+            ->assertJsonPath('id', $musim->id)
+            ->assertJsonPath('updateUrl', route('musim.update', $musim))
+            ->assertJsonPath('editUrl', route('musim.edit', $musim));
+
+        $this->assertSame('2/2026', $musim->periode);
+        $this->assertNull($musim->tanggal_panen);
+        $this->assertCount(2, $musim->rincian);
+        $this->assertCount(1, $musim->modals);
+    }
+
+    public function test_autosave_update_mengembalikan_json(): void
+    {
+        $user = $this->admin();
+        $this->contohMusim($user);
+        $musim = MusimTanam::first();
+
+        $response = $this->actingAs($user)->putJson("/aplikasi/musim-tanam/{$musim->id}", [
+            'lahanId' => $musim->lahan_id,
+            'musim' => 1,
+            'tahun' => 2026,
+            'tanggalMulai' => '2026-01-06',
+            'tanggalPanen' => '2026-04-21',
+            'modals' => [
+                ['tanggal' => '2026-01-10', 'rincian' => 'Pencairan kantor pusat', 'nominal' => '500000'],
+            ],
+            'hasilPanen' => '2500000',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('id', $musim->id)
+            ->assertJsonPath('message', 'Catatan musim tanam diperbarui.');
+
+        $musim->refresh();
+        $this->assertSame('2026-01-06', $musim->tanggal_mulai->format('Y-m-d'));
+        $this->assertSame('2026-04-21', $musim->tanggal_panen->format('Y-m-d'));
+        $this->assertCount(2, $musim->rincian);
+        $this->assertCount(1, $musim->modals);
+    }
+
+    public function test_autosave_validasi_mengembalikan_422(): void
+    {
+        $user = $this->admin();
+
+        $this->actingAs($user)->postJson('/aplikasi/musim-tanam', [
+            'musim' => '',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['lahanId', 'musim', 'tahun', 'tanggalMulai']);
+
+        $this->assertDatabaseCount('musim_tanam', 0);
+    }
 }
