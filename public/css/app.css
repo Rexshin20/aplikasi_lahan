@@ -107,7 +107,7 @@ svg.feather { width: 19px; height: 19px; stroke-width: 2; flex-shrink: 0; }
 .crumb { font-size: 13px; color: var(--body); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .crumb a { color: var(--brand); }
 .page-head .sub { font-size: 13px; color: var(--body); margin-top: 6px; max-width: 680px; }
-.head-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.head-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-left: auto; }
 .autosave-status { font-size: 12.5px; color: var(--body); max-width: 360px; text-align: right; }
 .autosave-status.sukses { color: var(--success); }
 .autosave-status.gagal { color: var(--danger); }
