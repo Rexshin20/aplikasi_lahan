@@ -201,14 +201,6 @@
     if (!form) return;
 
     const status = document.getElementById('autosaveStatus');
-    const label = {
-      lahanId: 'Identitas Usaha Tani',
-      musim: 'Musim Tanam',
-      tahun: 'Tahun',
-      tanggalMulai: 'Tanggal Mulai Tanam',
-      tanggalPanen: 'Tanggal Panen',
-      periode: 'Musim/Tahun',
-    };
 
     let timer = null;
     let revisi = 0;
@@ -222,12 +214,7 @@
     }
 
     function pesanGagal(data) {
-      if (data && data.errors) {
-        const bagian = Object.keys(data.errors).map((kunci) => label[kunci]).filter(Boolean);
-        if (bagian.length) return 'lengkapi ' + bagian.join(', ') + '.';
-        const pertama = Object.values(data.errors).flat()[0];
-        if (pertama) return pertama;
-      }
+      if (data && data.errors) return 'lengkapi data.';
       return data && data.message ? data.message : 'terjadi kesalahan saat menyimpan.';
     }
 

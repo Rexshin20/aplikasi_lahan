@@ -100,7 +100,7 @@ svg.feather { width: 19px; height: 19px; stroke-width: 2; flex-shrink: 0; }
 /* Content */
 .content { padding: 80px 30px 30px 290px; min-height: 100vh; }
 .page-head {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start;
   gap: 12px; padding: 0 0 16px; margin-top: 28px;
 }
 .page-head h1 { font-size: 21px; font-weight: 500; margin-bottom: 4px; }
@@ -467,7 +467,7 @@ table.tabel .col-aksi .row-actions form { display: inline-flex; }
   .sidebar { top: 70px; }
   .content { padding: 70px 16px 26px; }
   .main, .page-body { padding: 0; }
-  .page-head { padding: 0 0 14px; margin-top: 20px; }
+  .page-head { grid-template-columns: 1fr; padding: 0 0 14px; margin-top: 20px; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
   .summary-grid, .quick-grid { grid-template-columns: 1fr; }
   .rincian-row, .rincian-row.pekerja, .rincian-row.saprotan { grid-template-columns: 1fr; }
